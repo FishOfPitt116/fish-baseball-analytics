@@ -130,3 +130,34 @@ test_that("pitches and the count-aware matrix are right for a real season", {
   expect_lt(abs(mean(per_pa$value - per_pa$re24)), 0.005)
   expect_lt(mean(abs(per_pa$value - per_pa$re24)), 0.01)
 })
+
+test_that("a Statcast season loads from the release files and matches Retrosheet", {
+  local_temp_cache()
+  pitches <- suppressMessages(statcast_pitches(2023, from = "release"))
+
+  # A full regular season, every pitch once, with fixed types.
+  expect_equal(dplyr::n_distinct(pitches$game_pk), 2430)
+  expect_gt(nrow(pitches), 700000)
+  expect_equal(anyDuplicated(pitches[c("game_pk", "at_bat_number", "pitch_number")]), 0)
+  expect_true(all(pitches$game_type == "R"))
+  expect_s3_class(pitches$game_date, "Date")
+  expect_type(pitches$balls, "integer")
+  expect_true(all(pitches$balls <= 3 & pitches$strikes <= 2))
+
+  # The same number of plate appearances reach 3-0 as in Retrosheet, leaving out
+  # intentional walks (from 2023, Statcast records one as four automatic balls).
+  plays <- suppressMessages(retro_plays(2023, cols = c("gametype", "pa", "iw", "pitches"))) |>
+    dplyr::filter(gametype == "regular", pa == 1, iw == 0)
+  retro_3_0 <- sum(grepl("^[BIPV]{3}", gsub("[^A-Z]|N", "", plays$pitches)))
+  ibb <- dplyr::distinct(dplyr::filter(pitches, events == "intent_walk"), game_pk, at_bat_number)
+  savant_3_0 <- dplyr::filter(pitches, balls == 3, strikes == 0) |>
+    dplyr::distinct(game_pk, at_bat_number) |>
+    dplyr::anti_join(ibb, by = c("game_pk", "at_bat_number")) |>
+    nrow()
+  expect_lt(abs(savant_3_0 / retro_3_0 - 1), 0.005)
+
+  # Read again from the cache, with only some columns.
+  again <- statcast_pitches(2023, cols = c("game_pk", "zone"))
+  expect_equal(names(again), c("game_pk", "zone"))
+  expect_equal(nrow(again), nrow(pitches))
+})

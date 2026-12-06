@@ -1,8 +1,7 @@
 # fish-baseball-analytics
 
 R baseball analytics. The repo is a small R package (`fishball`) of data loaders, plus
-one folder per analysis under `projects/`. Data sources so far: Lahman and Retrosheet.
-Statcast is planned.
+one folder per analysis under `projects/`. Data sources: Lahman, Retrosheet and Statcast.
 
 ## Commands
 
@@ -15,8 +14,8 @@ Rscript projects/<name>/02_<step>.R                        # run one step (the s
 ```
 
 In Claude Code cloud sessions, use the **R** environment: its setup script installs R,
-tidyverse, Lahman, arrow, duckdb, devtools and testthat, and it allows
-`www.retrosheet.org`.
+tidyverse, Lahman, arrow, duckdb, devtools, testthat and baseballr, and it allows
+`www.retrosheet.org` and `baseballsavant.mlb.com`.
 
 ## Project structure
 
@@ -82,7 +81,25 @@ projects/<short-name>/
 | `lahman_tables()`, `lahman_tbl(table, cols)` | Lahman tables, from the CRAN `Lahman` package | No (small, ships with the package) |
 | `retro_gamelogs(seasons, cols, refresh)` | Retrosheet game logs, one row per regular-season game, 1871 on | Yes |
 | `retro_plays(seasons, cols, refresh)` | Retrosheet parsed play-by-play, one row per play, 1897 on | Yes |
+| `statcast_pitches(seasons, cols, refresh, from)` | Statcast, one row per regular-season pitch, 2015 on, all ~119 Savant columns | Yes |
 
+- **Statcast comes from private release files.** The GitHub Actions workflow in the private
+  `FishOfPitt116/fishbaseball-statcast` repo downloads each season from Baseball Savant once
+  (Actions > download-statcast > Run workflow) and publishes `statcast-<season>` releases:
+  one Parquet file per month plus `manifest.json` with checksums. `statcast_pitches()` reads
+  those through GitHub's API (no token needed in cloud sessions; `FISHBALL_GITHUB_TOKEN`
+  elsewhere) and falls back to Savant through baseballr if they can't be reached. Cloud
+  sessions can't create releases, so new seasons are always added by that workflow, never
+  from a session. Column types are fixed in two places, the workflow's
+  `scripts/download_season.R` and `R/statcast.R`; keep them in step.
+- **Never commit or publish Statcast data**, not even a few rows as a test fixture: it
+  belongs to MLB Advanced Media. Tests use made-up rows. This repo may become public; the
+  data never will.
+- **Statcast player IDs are MLB IDs**, not Retrosheet or Lahman IDs.
+- **Intentional walks in Statcast:** from 2023 an intentional walk appears as four
+  `automatic_ball` pitches, so it looks like a plate appearance that went through 3-0. Leave
+  them out with `events == "intent_walk"` (on the plate appearance's last pitch). Pitch-clock
+  violations are also `automatic_ball` / `automatic_strike`: no batter decision.
 - **Game state** (`R/game_state.R`): `add_base_out_state()` adds runners on
   base (`on1_pre`, ...), base codes (`bases_pre`, e.g. `"1_3"`) and base-out
   states (`state_pre`, e.g. `"1_3 2"`), before and after each play.
@@ -127,13 +144,14 @@ projects/<short-name>/
 
 - `R/cache.R`: the only code that knows where data lives. One Parquet file per data set
   and season, at `<FISHBALL_DATA_DIR or data/>/<source>/<dataset>/season=<year>.parquet`.
-  Loaders go through `cache_exists()`, `cache_write()` and `cache_read()` only, so remote
-  storage (needed for Statcast's size) can be added here without touching any loader.
+  Loaders go through `cache_exists()`, `cache_write()` and `cache_read()` only.
 - `R/utils.R`: `fb_download()` (retries network and 5xx/429 errors; a 404 fails at once
   with a clear message), `check_seasons()`, `to_integer_cols()`.
 - `R/game_state.R`, `R/run_expectancy.R`, `R/count_state.R`: helpers that add
   game-state columns to play-by-play, expand it to pitches, and build and apply run
   expectancy matrices (see "Data loaders").
+- `R/statcast.R`: the Statcast loader, the release-file download (GitHub API, checksums)
+  and the Baseball Savant fallback.
 - `R/lahman.R`, `R/retrosheet.R`: the loaders. Each Retrosheet loader downloads and caches
   only the requested seasons that aren't cached yet, then reads every requested season
   from the cache.
