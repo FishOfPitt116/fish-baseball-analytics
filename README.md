@@ -12,6 +12,14 @@ and loads only the data it needs, through a small set of loader functions
 | `retro_gamelogs(seasons, cols)` | Retrosheet game logs: one row per regular-season game, 1871 onward. | About 2,430 per modern season | Yes |
 | `retro_plays(seasons, cols)` | Retrosheet play-by-play: one row per play, 1897 onward, including All-Star and postseason games (filter on `gametype`). | About 190,000 per modern season | Yes |
 
+**Game state** (`R/game_state.R`), for Retrosheet play-by-play loaded with
+`cols = union(your_cols, game_state_columns)`:
+- `add_base_out_state(plays)`: runners on each base, a base code such as
+  `"1_3"`, and a base-out state such as `"1_3 2"`, before and after each play.
+- `add_runs_rest_of_inning(plays)`: runs from each play to the end of its
+  half-inning (`runs_roi`), the half-inning's total, and whether it reached
+  three outs. These are the ingredients of run expectancy.
+
 Each loader takes:
 - `seasons`: one season or a range, for example `2023` or `2015:2024`.
 - `cols`: the columns to keep. Leave it out to get all of them.

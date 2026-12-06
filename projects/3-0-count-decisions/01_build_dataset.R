@@ -48,14 +48,21 @@ take_codes <- c(
 
 # Data -------------------------------------------------------------------------
 
-plays <- retro_plays(seasons, cols = c(
-  "season", "gid", "date", "gametype", "inning", "top_bot", "outs_pre",
-  "br1_pre", "br2_pre", "br3_pre", "score_v", "score_h",
+plays <- retro_plays(seasons, cols = union(c(
+  "season", "date", "gametype", "score_v", "score_h",
   "batteam", "pitteam", "batter", "pitcher", "bathand", "pithand",
   "pa", "iw", "event", "pitches",
   "ab", "single", "double", "triple", "hr", "walk", "k", "hbp", "sh", "sf",
-  "runs", "rbi"
-))
+  "rbi"
+), game_state_columns))
+
+# Game state for every play (shared helpers in R/game_state.R): the base-out
+# state before and after the play, and the runs scored from the play to the
+# end of its half-inning. This needs every play of each half-inning, so it runs
+# before filtering down to plate appearances.
+plays <- plays |>
+  add_base_out_state() |>
+  add_runs_rest_of_inning()
 
 # Regular-season plate appearances, not counting intentional walks.
 pas <- plays |>
@@ -91,10 +98,13 @@ three_oh <- three_oh_all |>
   filter(!is.na(swung_3_0)) |>
   left_join(rename(people, batter_name = name), by = c("batter" = "retroID")) |>
   left_join(rename(people, pitcher_name = name), by = c("pitcher" = "retroID")) |>
+  relocate(gid, pn, inning, top_bot, .after = date) |>
+  relocate(outs_pre:inning_complete, .after = score_h) |>
+  relocate(runs, .before = runs_roi) |>
   relocate(batter_name, .after = batter) |>
   relocate(pitcher_name, .after = pitcher) |>
   relocate(pitch_3_0, swung_3_0, .after = pitches_clean) |>
-  arrange(date, gid, inning, top_bot)
+  arrange(date, gid, pn)
 
 out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", "output")
 dir.create(out_dir, showWarnings = FALSE)

@@ -83,6 +83,17 @@ projects/<short-name>/
 | `retro_gamelogs(seasons, cols, refresh)` | Retrosheet game logs, one row per regular-season game, 1871 on | Yes |
 | `retro_plays(seasons, cols, refresh)` | Retrosheet parsed play-by-play, one row per play, 1897 on | Yes |
 
+- **Game state** (`R/game_state.R`): `add_base_out_state()` adds runners on
+  base (`on1_pre`, ...), base codes (`bases_pre`, e.g. `"1_3"`) and base-out
+  states (`state_pre`, e.g. `"1_3 2"`), before and after each play.
+  `add_runs_rest_of_inning()` adds `runs_roi` (runs from the play to the end of
+  its half-inning), `inning_runs` and `inning_complete`. Load plays with
+  `cols = union(your_cols, game_state_columns)`, and call these **before**
+  filtering rows: `add_runs_rest_of_inning()` needs every play of each
+  half-inning. Leave incomplete half-innings (walk-offs, shortened games) out of
+  run expectancy estimates.
+- **Play order is `pn`, not row order.** Rows can come back out of game order;
+  sort by `gid` and `pn` when order matters.
 - **Never download data any other way.** If a source or data set is missing, add a
   loader to `R/` with tests, rather than downloading inside a project.
 - **`retro_plays()` includes All-Star and postseason games.** Filter on `gametype`
@@ -105,6 +116,8 @@ projects/<short-name>/
   storage (needed for Statcast's size) can be added here without touching any loader.
 - `R/utils.R`: `fb_download()` (retries network and 5xx/429 errors; a 404 fails at once
   with a clear message), `check_seasons()`, `to_integer_cols()`.
+- `R/game_state.R`: game-state helpers that add columns to play-by-play (see
+  "Data loaders").
 - `R/lahman.R`, `R/retrosheet.R`: the loaders. Each Retrosheet loader downloads and caches
   only the requested seasons that aren't cached yet, then reads every requested season
   from the cache.
