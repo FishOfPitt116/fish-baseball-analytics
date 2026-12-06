@@ -1,0 +1,7 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.Rprofile$
+^data$
+^projects$
+^README\.md$
+^LICENSE\.md$
