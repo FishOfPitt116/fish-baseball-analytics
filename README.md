@@ -12,6 +12,7 @@ and loads only the data it needs, through a small set of loader functions
 | `retro_gamelogs(seasons, cols)` | Retrosheet game logs: one row per regular-season game, 1871 onward. | About 2,430 per modern season | Yes |
 | `retro_plays(seasons, cols)` | Retrosheet play-by-play: one row per play, 1897 onward, including All-Star and postseason games (filter on `gametype`). | About 190,000 per modern season | Yes |
 | `statcast_pitches(seasons, cols)` | Statcast: one row per regular-season pitch, 2015 onward, with all of Baseball Savant's columns (pitch type, speed, location, count, result, batted-ball data). | About 700,000 per season | Yes |
+| `player_ids(cols)` | Every MLB player's IDs in each system (MLB/Statcast, Retrosheet, Baseball-Reference, FanGraphs) and their name, from the Chadwick Bureau register. | About 24,000 | Yes |
 
 **Game state** (`R/game_state.R`), for Retrosheet play-by-play loaded with
 `cols = union(your_cols, game_state_columns)`:
@@ -36,6 +37,16 @@ loaded with `cols = union(your_cols, pitch_columns)`:
 - `re_count_matrix(pitches, by = NULL)`: expected runs for each base-out state
   and count (288 states).
 - `add_pitch_run_values(pitches, matrix)`: the runs each pitch added or cost.
+
+**Statcast game state** (`R/statcast_state.R`), for whole seasons of Statcast
+pitches loaded with `cols = union(your_cols, statcast_state_columns)`:
+- `statcast_game_state(pitches)`: adds the same columns as the Retrosheet
+  helpers (base-out state, count before and after, swing or take, runs to the
+  end of the inning, whether the half-inning finished), so `re_count_matrix()`
+  and `add_pitch_run_values()` work on Statcast pitches too. For 2019 its
+  count-aware matrix matches Retrosheet's to within 0.01 runs.
+- `statcast_pitch_result(description)`: the same labels as `pitch_result()`
+  (Ball, Called strike, Foul, ...).
 
 Each loader takes:
 - `seasons`: one season or a range, for example `2023` or `2015:2024`.
@@ -69,6 +80,7 @@ Column descriptions:
 
 Retrosheet player IDs (`batter`, `pitcher`, `h_bat1_id` and so on) match the
 `retroID` column of `lahman_tbl("People")`, which is how to join the two.
+`player_ids()` links Statcast's MLB IDs to Retrosheet IDs and gives names.
 
 ## Projects
 
@@ -123,3 +135,6 @@ by Retrosheet. Interested parties may contact Retrosheet at
 "www.retrosheet.org".
 
 Lahman data comes from the Lahman Baseball Database, via the `Lahman` R package.
+
+Player IDs come from the [Chadwick Bureau register](https://github.com/chadwickbureau/register),
+under the Open Data Commons Attribution License.

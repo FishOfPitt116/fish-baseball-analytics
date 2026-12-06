@@ -228,18 +228,25 @@ empty_pitches <- function(plays) {
 #' its two-strike count. Build it from the pitches of whole seasons, not a
 #' subset.
 #'
-#' @param pitches Pitches from [expand_pitches()].
+#' @param pitches Pitches from [expand_pitches()] (Retrosheet) or
+#'   [statcast_game_state()] (Statcast).
 #' @param by Optional columns to build a separate matrix for each value of, for
 #'   example `"season"`. `NULL` (the default) pools all pitches.
+#' @param id_cols The columns identifying a plate appearance (a Retrosheet
+#'   play), so each counts once per state. `NULL` picks `gid` and `pn` for
+#'   Retrosheet, or `game_pk` and `at_bat_number` for Statcast.
 #' @return A tibble with one row per base-out state and count (and `by`
 #'   group): `state` (base-out state), `count`, `bases`, `outs`, `balls`,
 #'   `strikes`, `re` (expected runs) and `n` (plate appearances). The `by`
 #'   columns are recorded so [add_pitch_run_values()] can join on them.
 #' @export
-re_count_matrix <- function(pitches, by = NULL) {
-  check_has_cols(pitches, c(by, "gid", "pn", "state_pre", "count_pre", "runs_roi", "inning_complete"))
+re_count_matrix <- function(pitches, by = NULL, id_cols = NULL) {
+  if (is.null(id_cols)) {
+    id_cols <- if (all(c("gid", "pn") %in% names(pitches))) c("gid", "pn") else c("game_pk", "at_bat_number")
+  }
+  check_has_cols(pitches, c(by, id_cols, "state_pre", "count_pre", "runs_roi", "inning_complete"))
   used <- dplyr::filter(pitches, .data$inning_complete, .data$state_pre != "3 outs")
-  used <- dplyr::distinct(used, dplyr::across(dplyr::all_of(c(by, "gid", "pn", "state_pre", "count_pre", "runs_roi"))))
+  used <- dplyr::distinct(used, dplyr::across(dplyr::all_of(c(by, id_cols, "state_pre", "count_pre", "runs_roi"))))
   re <- dplyr::summarise(
     used,
     re = mean(.data$runs_roi),

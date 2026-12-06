@@ -82,6 +82,7 @@ projects/<short-name>/
 | `retro_gamelogs(seasons, cols, refresh)` | Retrosheet game logs, one row per regular-season game, 1871 on | Yes |
 | `retro_plays(seasons, cols, refresh)` | Retrosheet parsed play-by-play, one row per play, 1897 on | Yes |
 | `statcast_pitches(seasons, cols, refresh, from)` | Statcast, one row per regular-season pitch, 2015 on, all ~119 Savant columns | Yes |
+| `player_ids(cols, refresh)` | Chadwick Bureau register: one row per MLB player, `mlbam_id`, `retro_id`, `bbref_id`, `fangraphs_id`, names | Yes |
 
 - **Statcast comes from private release files.** The GitHub Actions workflow in the private
   `FishOfPitt116/fishbaseball-statcast` repo downloads each season from Baseball Savant once
@@ -95,7 +96,15 @@ projects/<short-name>/
 - **Never commit or publish Statcast data**, not even a few rows as a test fixture: it
   belongs to MLB Advanced Media. Tests use made-up rows. This repo may become public; the
   data never will.
-- **Statcast player IDs are MLB IDs**, not Retrosheet or Lahman IDs.
+- **Statcast player IDs are MLB IDs**, not Retrosheet or Lahman IDs. `player_ids()` maps
+  `mlbam_id` to `retro_id` and gives names.
+- **Statcast game state** (`R/statcast_state.R`): `statcast_game_state(pitches)` adds the
+  columns `expand_pitches()` + the Retrosheet game-state helpers add (`state_pre`,
+  `state_post`, `count_pre`, `count_post`, `swing`, `pa_end`, `runs`, `runs_roi`,
+  `inning_complete`), so `re_count_matrix()` and `add_pitch_run_values()` work unchanged.
+  Load whole seasons with `cols = union(your_cols, statcast_state_columns)` and call it
+  **before** filtering. Plate appearances are `game_pk` + `at_bat_number`.
+  `statcast_pitch_result(description)` gives `pitch_result()`'s labels.
 - **Intentional walks in Statcast:** from 2023 an intentional walk appears as four
   `automatic_ball` pitches, so it looks like a plate appearance that went through 3-0. Leave
   them out with `events == "intent_walk"` (on the plate appearance's last pitch). Pitch-clock
@@ -119,7 +128,8 @@ projects/<short-name>/
   row per pitch with `count_pre`, `count_post`, `swing`, `pa_end` and `pa_pn` (the `pn`
   of the plate appearance's final play). `re_count_matrix(pitches, by)` builds the
   288-state matrix (base-out state x count); `add_pitch_run_values(pitches, matrix)`
-  adds `re_pre`, `re_post` and `run_value`. `count_states` lists the 12 counts;
+  adds `re_pre`, `re_post` and `run_value`. The matrix works on Retrosheet pitches
+  (plate appearances keyed by `gid` + `pn`) or Statcast ones (`game_pk` + `at_bat_number`). `count_states` lists the 12 counts;
   `pitch_result(code)` labels pitch codes (Ball, Called strike, Foul, ...).
 - **Pitch strings:** a play during a plate appearance (stolen base, wild pitch) gets its
   own row, and the batter's later row repeats its pitches, then `.`, then the rest. From
@@ -150,6 +160,8 @@ projects/<short-name>/
 - `R/game_state.R`, `R/run_expectancy.R`, `R/count_state.R`: helpers that add
   game-state columns to play-by-play, expand it to pitches, and build and apply run
   expectancy matrices (see "Data loaders").
+- `R/statcast_state.R`: game state for Statcast pitches. `R/player_ids.R`: the Chadwick
+  register.
 - `R/statcast.R`: the Statcast loader, the release-file download (GitHub API, checksums)
   and the Baseball Savant fallback.
 - `R/lahman.R`, `R/retrosheet.R`: the loaders. Each Retrosheet loader downloads and caches
@@ -191,3 +203,6 @@ Keep this notice wherever Retrosheet data is published (already in `README.md` a
 `R/retrosheet.R`): "The information used here was obtained free of charge from and is
 copyrighted by Retrosheet. Interested parties may contact Retrosheet at
 "www.retrosheet.org"."
+
+Player IDs from the Chadwick Bureau register are under the Open Data Commons Attribution
+License; keep the credit in `README.md`.

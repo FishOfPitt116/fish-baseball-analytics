@@ -4,13 +4,18 @@
 \alias{re_count_matrix}
 \title{Build a count-aware run expectancy matrix}
 \usage{
-re_count_matrix(pitches, by = NULL)
+re_count_matrix(pitches, by = NULL, id_cols = NULL)
 }
 \arguments{
-\item{pitches}{Pitches from \code{\link[=expand_pitches]{expand_pitches()}}.}
+\item{pitches}{Pitches from \code{\link[=expand_pitches]{expand_pitches()}} (Retrosheet) or
+\code{\link[=statcast_game_state]{statcast_game_state()}} (Statcast).}
 
 \item{by}{Optional columns to build a separate matrix for each value of, for
 example \code{"season"}. \code{NULL} (the default) pools all pitches.}
+
+\item{id_cols}{The columns identifying a plate appearance (a Retrosheet
+play), so each counts once per state. \code{NULL} picks \code{gid} and \code{pn} for
+Retrosheet, or \code{game_pk} and \code{at_bat_number} for Statcast.}
 }
 \value{
 A tibble with one row per base-out state and count (and \code{by}
