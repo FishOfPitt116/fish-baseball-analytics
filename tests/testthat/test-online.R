@@ -60,3 +60,35 @@ test_that("game-state columns are right for a real season", {
   expect_lt(re$re[re$state_pre == "123 0"], 2.6)
   expect_lt(re$re[re$state_pre == "___ 2"], 0.15)
 })
+
+test_that("the run expectancy matrix and run values are right for a real season", {
+  local_temp_cache()
+  plays <- suppressMessages(retro_plays(2019, cols = c("gametype", "event", game_state_columns))) |>
+    dplyr::filter(gametype == "regular") |>
+    add_base_out_state() |>
+    add_runs_rest_of_inning()
+  m <- re_matrix(plays)
+  re <- function(state) m$re[m$state == state]
+
+  # Every state is seen, and the values land where 2019's are known to be.
+  expect_true(all(m$n > 300))
+  expect_gt(re("___ 0"), 0.45)
+  expect_lt(re("___ 0"), 0.58)
+  expect_gt(re("123 0"), 2.1)
+  expect_lt(re("123 0"), 2.6)
+  expect_gt(re("__3 0"), 1.2)
+  # More outs always means fewer expected runs.
+  wide <- split(m$re, m$bases)
+  expect_true(all(vapply(wide, function(x) all(diff(x) < 0), logical(1))))
+
+  # Over a complete half-inning the run values telescope to
+  # runs scored - expectancy at the start, so across a season they sum to
+  # about zero (not exactly, because some half-innings start with a runner
+  # placed on second in extra innings).
+  v <- add_run_values(dplyr::filter(plays, inning_complete), m)
+  expect_lt(abs(mean(dplyr::summarise(v, s = sum(re24), .by = c("gid", "inning", "top_bot"))$s)), 0.02)
+
+  # A home run with the bases empty adds exactly one run.
+  hr_empty <- dplyr::filter(v, grepl("^HR", event), bases_pre == "___")
+  expect_true(all(abs(hr_empty$re24 - 1) < 1e-9))
+})

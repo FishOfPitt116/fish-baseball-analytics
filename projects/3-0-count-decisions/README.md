@@ -14,8 +14,22 @@ Run everything: `Rscript projects/3-0-count-decisions/run_all.R`
 |---|---|---|
 | `01_build_dataset.R` | Retrosheet plays (downloaded and cached by the loaders), Lahman People | `three_oh_pas.parquet` |
 | `02_pitch_outcome_charts.R` | `three_oh_pas.parquet` | `pie_1_took_vs_swung.png`, `pie_2_took_results.png`, `pie_3_swung_results.png` |
+| `03_run_expectancy.R` | Retrosheet plays (all of them, not just 3-0), `three_oh_pas.parquet` | `re_matrix_by_season.parquet`, `re_matrix_2016_2025.parquet`, `three_oh_re24.parquet`, `re_matrix_2016_2025.png` |
 
 Step 1 takes about 2 minutes on an empty cache and a few seconds after that.
+Step 3 takes about 30 seconds.
+
+## Run expectancy (step 3)
+
+- **The matrix** (`re_matrix()` in `R/run_expectancy.R`) is the average runs
+  scored from each of the 24 base-out states to the end of the half-inning,
+  built from every regular-season play in complete half-innings, not just 3-0
+  plate appearances. `re_matrix_by_season.parquet` has one matrix per season;
+  `re_matrix_2016_2025.parquet` pools all ten.
+- **`three_oh_re24.parquet`** is the step 1 dataset plus, from its own
+  season's matrix: `re_pre` (expected runs before the plate appearance's final
+  play), `re_post` (after it; 0 after the third out) and `re24`
+  (`re_post - re_pre + runs`, the runs the plate appearance added).
 
 ## The dataset
 
@@ -69,9 +83,35 @@ Step 1 takes about 2 minutes on an empty cache and a few seconds after that.
   (including foul tips and foul bunts), 14.8% swinging strikes.
 - 60.2% of 3-0 plate appearances ended in a walk.
 
+### Run expectancy, 2016-2025 (expected runs to the end of the inning)
+
+| Bases | 0 outs | 1 out | 2 outs |
+|---|---|---|---|
+| Empty | 0.50 | 0.27 | 0.10 |
+| 1st | 0.89 | 0.53 | 0.23 |
+| 2nd | 1.12 | 0.69 | 0.32 |
+| 3rd | 1.38 | 0.96 | 0.37 |
+| 1st & 2nd | 1.50 | 0.94 | 0.45 |
+| 1st & 3rd | 1.79 | 1.20 | 0.50 |
+| 2nd & 3rd | 2.00 | 1.40 | 0.57 |
+| Loaded | 2.33 | 1.59 | 0.77 |
+
+Bases empty with nobody out ranged from 0.47 (2022) to 0.54 (2019).
+
+### Run value of 3-0 plate appearances (complete innings)
+
+| Decision | PAs | Avg. expected runs before | Avg. runs added (RE24) |
+|---|---|---|---|
+| Took | 61,966 | 0.49 | +0.205 |
+| Swung | 7,054 | 0.55 | +0.151 |
+
+Read with care: this values the **whole plate appearance** from the state
+before its final play, not the 3-0 pitch alone, and batters choose when to
+swing (often with runners on, against pitchers who must throw strikes), so the
+two groups aren't alike.
+
 ## Next
 
-Run expectancy: build the base-out run expectancy matrix from complete
-innings, then measure the runs each 3-0 decision gained or lost. Comparing
-take versus swing fairly will need the count in the state (run expectancy at
-3-0 versus 3-1 versus a walk), which the pitch strings provide.
+Count-aware run expectancy: the expected runs from each base-out state *and*
+count, so the 3-0 pitch itself can be valued (run expectancy after a take at
+3-1 or a walk, versus after a swing at 3-1, a foul at 3-1 or a ball in play).
