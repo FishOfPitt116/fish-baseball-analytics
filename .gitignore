@@ -1,0 +1,13 @@
+# Cached data (rebuilt by the loaders; never committed)
+data/
+
+# Generated project outputs (charts, tables); rerun the project to recreate
+projects/*/output/
+
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rcheck/
+fishball_*.tar.gz

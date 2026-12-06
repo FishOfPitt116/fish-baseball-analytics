@@ -1,3 +1,82 @@
 # fish-baseball-analytics
 
-R baseball analytics.
+R baseball analytics. Each analysis lives in its own folder under `projects/`
+and loads only the data it needs, through a small set of loader functions
+(the `fishball` package in this repo).
+
+## Data loaders
+
+| Function | Data | Rows | Cached? |
+|---|---|---|---|
+| `lahman_tbl(table, cols)` | One Lahman table, such as `"Batting"`, `"Pitching"` or `"People"`. `lahman_tables()` lists them. | Varies | No (comes with the `Lahman` package) |
+| `retro_gamelogs(seasons, cols)` | Retrosheet game logs: one row per regular-season game, 1871 onward. | About 2,430 per modern season | Yes |
+| `retro_plays(seasons, cols)` | Retrosheet play-by-play: one row per play, 1897 onward, including All-Star and postseason games (filter on `gametype`). | About 190,000 per modern season | Yes |
+
+Each loader takes:
+- `seasons`: one season or a range, for example `2023` or `2015:2024`.
+- `cols`: the columns to keep. Leave it out to get all of them.
+- `refresh = TRUE`: download again even if the season is already cached.
+
+The first time you ask for a Retrosheet season, it's downloaded and saved as a
+Parquet file in `data/` (for example `data/retrosheet/plays/season=2023.parquet`).
+After that, it's read from there, which takes about a second. `data/` is never
+committed. Set the `FISHBALL_DATA_DIR` environment variable to keep the cache
+somewhere else.
+
+Column descriptions:
+- Game logs: [glfields.txt](https://www.retrosheet.org/gamelogs/glfields.txt).
+  Names here use `v_` for the visiting team and `h_` for the home team, for
+  example `v_score`, `h_bat1_name` and `ump_hp_name`.
+- Play-by-play: [csvcontents.html](https://www.retrosheet.org/downloads/csvcontents.html).
+- Lahman: `?Lahman::Batting` and the other help pages in the `Lahman` package.
+
+Retrosheet player IDs (`batter`, `pitcher`, `h_bat1_id` and so on) match the
+`retroID` column of `lahman_tbl("People")`, which is how to join the two.
+
+## Starting a project
+
+1. Create a folder: `projects/<short-name>/`.
+2. Start the script with:
+
+   ```r
+   pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+   library(tidyverse)
+
+   plays  <- retro_plays(2023, cols = c("gid", "gametype", "batter", "event", "hr"))
+   people <- lahman_tbl("People", cols = c("retroID", "nameFirst", "nameLast"))
+   ```
+
+3. Save charts and tables to `projects/<short-name>/output/`, which git ignores.
+
+Opening `fish-baseball-analytics.Rproj` in RStudio loads the loaders
+automatically through `.Rprofile`. It doesn't load any data.
+
+See `projects/example-2023-hr-leaders/analysis.R` for a complete example.
+
+## Setup
+
+Needs R 4.1+ and these packages: `arrow`, `curl`, `dplyr`, `Lahman`, `readr`,
+`rprojroot`, `tibble`, plus `tidyverse`, `devtools` and `testthat` for analysis
+and testing. In Claude Code cloud sessions, the **R** environment installs them
+at startup.
+
+## Tests
+
+```sh
+Rscript -e 'devtools::test()'                                  # offline, about 10 seconds
+FISHBALL_ONLINE_TESTS=true Rscript -e 'devtools::test()'       # also downloads real 2023 data
+```
+
+## Planned
+
+- Statcast. All cache reads and writes go through `R/cache.R`, so remote
+  storage for large Statcast seasons can be added there without changing the
+  loaders.
+
+## Data credits
+
+The information used here was obtained free of charge from and is copyrighted
+by Retrosheet. Interested parties may contact Retrosheet at
+"www.retrosheet.org".
+
+Lahman data comes from the Lahman Baseball Database, via the `Lahman` R package.
