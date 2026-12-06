@@ -142,3 +142,12 @@ test_that("missing columns give a clear error", {
   m <- re_count_matrix(expand_pitches(count_plays()), by = "season")
   expect_error(add_pitch_run_values(dplyr::select(expand_pitches(count_plays()), -season), m), "season")
 })
+
+test_that("pitch_result groups pitch codes", {
+  expect_equal(
+    pitch_result(c("B", "I", "C", "H", "X", "Y", "F", "T", "L", "S", "M", "V", "A")),
+    c("Ball", "Ball", "Called strike", "Hit by pitch", "Put in play", "Put in play",
+      "Foul", "Foul", "Foul", "Swinging strike", "Swinging strike", "Other", "Other")
+  )
+  expect_equal(pitch_result(character()), character())
+})

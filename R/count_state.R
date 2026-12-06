@@ -42,6 +42,28 @@ pitch_swings <- c("S", "F", "T", "X", "L", "M", "O", "Q", "R", "Y")
 pitch_takes <- c("B", "C", "I", "P", "H")
 pitch_codes <- c(pitch_balls, pitch_strikes, pitch_fouls, "X", "Y", "H")
 
+#' What happened on a pitch
+#'
+#' Groups Retrosheet pitch codes into results: `"Ball"` (ball, intentional
+#' ball, pitchout), `"Called strike"`, `"Hit by pitch"`, `"Put in play"`,
+#' `"Foul"` (including foul tips, foul bunts and fouls on pitchouts) and
+#' `"Swinging strike"` (including missed bunts). Anything else (automatic balls
+#' and strikes, unknown strikes) is `"Other"`.
+#'
+#' @param code Pitch codes, such as the `pitch` column from [expand_pitches()].
+#' @return A character vector the same length as `code`.
+#' @export
+pitch_result <- function(code) {
+  out <- rep("Other", length(code))
+  out[code %in% c("B", "I", "P")] <- "Ball"
+  out[code == "C"] <- "Called strike"
+  out[code == "H"] <- "Hit by pitch"
+  out[code %in% c("X", "Y")] <- "Put in play"
+  out[code %in% c("F", "T", "L", "R", "O")] <- "Foul"
+  out[code %in% c("S", "M", "Q")] <- "Swinging strike"
+  out
+}
+
 #' One row per pitch
 #'
 #' Expands play-by-play into one row per pitch, using each play's pitch

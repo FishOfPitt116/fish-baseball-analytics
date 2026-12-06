@@ -102,7 +102,8 @@ projects/<short-name>/
   row per pitch with `count_pre`, `count_post`, `swing`, `pa_end` and `pa_pn` (the `pn`
   of the plate appearance's final play). `re_count_matrix(pitches, by)` builds the
   288-state matrix (base-out state x count); `add_pitch_run_values(pitches, matrix)`
-  adds `re_pre`, `re_post` and `run_value`. `count_states` lists the 12 counts.
+  adds `re_pre`, `re_post` and `run_value`. `count_states` lists the 12 counts;
+  `pitch_result(code)` labels pitch codes (Ball, Called strike, Foul, ...).
 - **Pitch strings:** a play during a plate appearance (stolen base, wild pitch) gets its
   own row, and the batter's later row repeats its pitches, then `.`, then the rest. From
   2023, strings also contain `.` with no earlier row, so never split on `.` alone.

@@ -24,14 +24,6 @@ three_oh <- arrow::read_parquet(data_path)
 take_red <- "#a8231c"
 swing_green <- "#4cc469"
 
-# Foul tips (T) and foul bunts (L) count as fouls, and missed bunt attempts
-# (M) as swinging strikes: at 3-0, each moves the count to 3-1 the same way.
-pitch_result <- c(
-  C = "Called strike", B = "Ball", H = "Hit by pitch",
-  X = "Put in play", F = "Foul", T = "Foul", L = "Foul",
-  S = "Swinging strike", M = "Swinging strike"
-)
-
 # A pie with each slice's share and count printed on it, and a key naming the
 # slices to the right. Slices under 5% are labeled just outside the pie.
 pie_chart <- function(counts, fills, title) {
@@ -118,7 +110,7 @@ save_chart(
 
 took <- three_oh |>
   filter(swung_3_0 == 0) |>
-  count(group = pitch_result[pitch_3_0]) |>
+  count(group = pitch_result(pitch_3_0)) |>
   mutate(group = factor(group, levels = c("Called strike", "Ball", "Hit by pitch"))) |>
   arrange(group)
 
@@ -135,7 +127,7 @@ save_chart(
 
 swung <- three_oh |>
   filter(swung_3_0 == 1) |>
-  count(group = pitch_result[pitch_3_0]) |>
+  count(group = pitch_result(pitch_3_0)) |>
   mutate(group = factor(group, levels = c("Put in play", "Foul", "Swinging strike"))) |>
   arrange(group)
 

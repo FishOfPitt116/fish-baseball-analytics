@@ -48,18 +48,6 @@ arrow::write_parquet(re_pooled, file.path(out_dir, "re_count_matrix_2016_2025.pa
 
 three_oh_pas <- arrow::read_parquet(dataset_path)
 
-pitch_result <- function(code) {
-  case_when(
-    code %in% c("B", "I", "P") ~ "Ball",
-    code == "C" ~ "Called strike",
-    code == "H" ~ "Hit by pitch",
-    code %in% c("X", "Y") ~ "In play",
-    code %in% c("F", "T", "L", "R", "O") ~ "Foul",
-    code %in% c("S", "M", "Q") ~ "Swinging strike",
-    .default = "Other"
-  )
-}
-
 three_oh <- pitches |>
   filter(count_pre == "3-0", !is.na(pa_pn)) |>
   semi_join(three_oh_pas, by = c("gid", "pa_pn" = "pn")) |>

@@ -44,8 +44,9 @@ Step 3 takes about 30 seconds, step 4 about a minute.
   by `gid` and `pa_pn` (the `pn` of the plate appearance's final play, which
   is `pn` in `three_oh_pas.parquet`). Columns:
   - `swung_3_0`, `pitch` (Retrosheet code), `pitch_result` (Ball, Called
-    strike, Hit by pitch, In play, Foul, Swinging strike), `pa_end` (the pitch
-    ended the plate appearance), `event`.
+    strike, Hit by pitch, Put in play, Foul, Swinging strike; from the shared
+    `pitch_result()`), `pa_end` (the pitch ended the plate appearance),
+    `event`.
   - `bases_pre`, `outs_pre`, `state_pre`: when the 3-0 pitch was thrown.
     `count_post` is `"3-1"` after a strike or foul.
   - `re_pre` (expected runs at 3-0), `re_post` (after the pitch: 3-1, or the
@@ -155,7 +156,7 @@ nobody out, which is the head start step 3's numbers included.
 |---|---|---|
 | Took, ball (walk) | 22,789 | +0.123 |
 | Took, called strike | 39,114 | -0.063 |
-| Swung, in play | 3,044 | -0.032 |
+| Swung, put in play | 3,044 | -0.032 |
 | Swung, foul | 2,970 | -0.059 |
 | Swung, swinging strike | 1,040 | -0.063 |
 
