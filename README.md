@@ -11,6 +11,7 @@ and loads only the data it needs, through a small set of loader functions
 | `lahman_tbl(table, cols)` | One Lahman table, such as `"Batting"`, `"Pitching"` or `"People"`. `lahman_tables()` lists them. | Varies | No (comes with the `Lahman` package) |
 | `retro_gamelogs(seasons, cols)` | Retrosheet game logs: one row per regular-season game, 1871 onward. | About 2,430 per modern season | Yes |
 | `retro_plays(seasons, cols)` | Retrosheet play-by-play: one row per play, 1897 onward, including All-Star and postseason games (filter on `gametype`). | About 190,000 per modern season | Yes |
+| `statcast_pitches(seasons, cols)` | Statcast: one row per regular-season pitch, 2015 onward, with all of Baseball Savant's columns (pitch type, speed, location, count, result, batted-ball data). | About 700,000 per season | Yes |
 
 **Game state** (`R/game_state.R`), for Retrosheet play-by-play loaded with
 `cols = union(your_cols, game_state_columns)`:
@@ -47,7 +48,19 @@ After that, it's read from there, which takes about a second. `data/` is never
 committed. Set the `FISHBALL_DATA_DIR` environment variable to keep the cache
 somewhere else.
 
+**Statcast** comes from Baseball Savant. Each season is downloaded from Savant
+once, by a GitHub Actions workflow in the private
+[`fishbaseball-statcast`](https://github.com/FishOfPitt116/fishbaseball-statcast)
+repo, and kept there as release files; `statcast_pitches()` downloads those in
+seconds. Without access to that repo, it downloads the season from Savant
+directly instead (one request at a time, about 30-40 minutes a season, once;
+needs the `baseballr` package). Outside Claude Code cloud sessions, set
+`FISHBALL_GITHUB_TOKEN` (for example to the output of `gh auth token`) to use
+the release files. Statcast data belongs to MLB Advanced Media: never commit it
+or publish the files. Player IDs in Statcast are MLB IDs, not Retrosheet IDs.
+
 Column descriptions:
+- Statcast: [csv-docs](https://baseballsavant.mlb.com/csv-docs).
 - Game logs: [glfields.txt](https://www.retrosheet.org/gamelogs/glfields.txt).
   Names here use `v_` for the visiting team and `h_` for the home team, for
   example `v_score`, `h_bat1_name` and `ump_hp_name`.
@@ -90,9 +103,10 @@ automatically through `.Rprofile`. It doesn't load any data.
 
 ## Setup
 
-Needs R 4.1+ and these packages: `arrow`, `curl`, `dplyr`, `Lahman`, `readr`,
-`rprojroot`, `tibble`, plus `tidyverse`, `devtools` and `testthat` for analysis
-and testing. In Claude Code cloud sessions, the **R** environment installs them
+Needs R 4.1+ and these packages: `arrow`, `curl`, `dplyr`, `jsonlite`, `Lahman`,
+`openssl`, `readr`, `rprojroot`, `tibble`, plus `tidyverse`, `devtools` and
+`testthat` for analysis and testing, and `baseballr` to download Statcast from
+Savant directly. In Claude Code cloud sessions, the **R** environment installs them
 at startup.
 
 ## Tests
@@ -101,12 +115,6 @@ at startup.
 Rscript -e 'devtools::test()'                                  # offline, about 10 seconds
 FISHBALL_ONLINE_TESTS=true Rscript -e 'devtools::test()'       # also downloads real 2023 data
 ```
-
-## Planned
-
-- Statcast. All cache reads and writes go through `R/cache.R`, so remote
-  storage for large Statcast seasons can be added there without changing the
-  loaders.
 
 ## Data credits
 

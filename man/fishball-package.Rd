@@ -6,7 +6,7 @@
 \alias{fishball-package}
 \title{fishball: Baseball Data Loaders for Analytics Projects}
 \description{
-Loads Lahman and Retrosheet data into data frames on demand. Downloaded data is cached locally as Parquet files, one per season.
+Loads Lahman, Retrosheet and Statcast data into data frames on demand. Downloaded data is cached locally as Parquet files, one per season.
 }
 \author{
 \strong{Maintainer}: FishOfPitt116 \email{robbie.fishel6@gmail.com}

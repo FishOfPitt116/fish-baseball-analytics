@@ -2,7 +2,7 @@ Package: fishball
 Title: Baseball Data Loaders for Analytics Projects
 Version: 0.1.0
 Authors@R: person("FishOfPitt116", role = c("aut", "cre"), email = "robbie.fishel6@gmail.com")
-Description: Loads Lahman and Retrosheet data into data frames on demand.
+Description: Loads Lahman, Retrosheet and Statcast data into data frames on demand.
     Downloaded data is cached locally as Parquet files, one per season.
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -13,12 +13,15 @@ Imports:
     arrow,
     curl,
     dplyr,
+    jsonlite,
     Lahman,
+    openssl,
     readr,
     rlang,
     rprojroot,
     tibble
 Suggests:
+    baseballr,
     ggplot2,
     testthat (>= 3.0.0),
     withr
