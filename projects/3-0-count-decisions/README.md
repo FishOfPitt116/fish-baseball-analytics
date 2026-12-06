@@ -15,9 +15,10 @@ Run everything: `Rscript projects/3-0-count-decisions/run_all.R`
 | `01_build_dataset.R` | Retrosheet plays (downloaded and cached by the loaders), Lahman People | `three_oh_pas.parquet` |
 | `02_pitch_outcome_charts.R` | `three_oh_pas.parquet` | `pie_1_took_vs_swung.png`, `pie_2_took_results.png`, `pie_3_swung_results.png` |
 | `03_run_expectancy.R` | Retrosheet plays (all of them, not just 3-0), `three_oh_pas.parquet` | `re_matrix_by_season.parquet`, `re_matrix_2016_2025.parquet`, `three_oh_re24.parquet`, `re_matrix_2016_2025.png` |
+| `04_count_run_values.R` | Retrosheet plays (every pitch), `three_oh_pas.parquet` | `re_count_matrix_by_season.parquet`, `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `re_by_count.png`, `three_oh_value_by_state.png` |
 
 Step 1 takes about 2 minutes on an empty cache and a few seconds after that.
-Step 3 takes about 30 seconds.
+Step 3 takes about 30 seconds, step 4 about a minute.
 
 ## Run expectancy (step 3)
 
@@ -30,6 +31,27 @@ Step 3 takes about 30 seconds.
   season's matrix: `re_pre` (expected runs before the plate appearance's final
   play), `re_post` (after it; 0 after the third out) and `re24`
   (`re_post - re_pre + runs`, the runs the plate appearance added).
+
+## Count-aware run expectancy (step 4)
+
+- **Every pitch** of 2016-2025 becomes a row (`expand_pitches()` in
+  `R/count_state.R`), with the count before it and the bases and outs when it
+  was thrown. A pitch thrown before a stolen base gets the state before the
+  steal.
+- **The matrix** (`re_count_matrix()`) is the average runs to the end of the
+  half-inning for each of the 288 combinations of base-out state and count.
+- **`three_oh_pitch_values.parquet`**: one row per 3-0 pitch (69,453), keyed
+  by `gid` and `pa_pn` (the `pn` of the plate appearance's final play, which
+  is `pn` in `three_oh_pas.parquet`). Columns:
+  - `swung_3_0`, `pitch` (Retrosheet code), `pitch_result` (Ball, Called
+    strike, Hit by pitch, In play, Foul, Swinging strike), `pa_end` (the pitch
+    ended the plate appearance), `event`.
+  - `bases_pre`, `outs_pre`, `state_pre`: when the 3-0 pitch was thrown.
+    `count_post` is `"3-1"` after a strike or foul.
+  - `re_pre` (expected runs at 3-0), `re_post` (after the pitch: 3-1, or the
+    next batter at 0-0 after a walk, hit by pitch or ball in play; 0 after the
+    third out) and `run_value` (`re_post - re_pre`, plus any runs scored if the
+    pitch ended the plate appearance). Each season uses its own matrix.
 
 ## The dataset
 
@@ -110,8 +132,50 @@ before its final play, not the 3-0 pitch alone, and batters choose when to
 swing (often with runners on, against pitchers who must throw strikes), so the
 two groups aren't alike.
 
+### Expected runs by count (bases empty, nobody out, 2016-2025)
+
+| Balls | 0 strikes | 1 strike | 2 strikes |
+|---|---|---|---|
+| 0 | 0.50 | 0.46 | 0.41 |
+| 1 | 0.54 | 0.49 | 0.43 |
+| 2 | 0.61 | 0.55 | 0.47 |
+| 3 | 0.74 | 0.66 | 0.57 |
+
+Getting to 3-0 is worth about 0.23 runs over 0-0 with the bases empty and
+nobody out, which is the head start step 3's numbers included.
+
+### Runs added by the 3-0 pitch itself (complete innings)
+
+| Decision | Pitches | Avg. expected runs at 3-0 | Avg. runs added | Total |
+|---|---|---|---|---|
+| Took | 61,966 | 0.69 | +0.006 | +362 |
+| Swung | 7,054 | 0.75 | -0.048 | -338 |
+
+| Result | Pitches | Avg. runs added |
+|---|---|---|
+| Took, ball (walk) | 22,789 | +0.123 |
+| Took, called strike | 39,114 | -0.063 |
+| Swung, in play | 3,044 | -0.032 |
+| Swung, foul | 2,970 | -0.059 |
+| Swung, swinging strike | 1,040 | -0.063 |
+
+- **Taking roughly breaks even; swinging costs about 0.05 runs a pitch.** A
+  take is a walk 37% of the time (+0.12) and 3-1 the rest (-0.06). A swing is
+  3-1 at best (foul, miss), and the average ball in play is worth less than the
+  3-0 count it gave up, even with 345 home runs.
+- Swinging comes out behind in most base-out states, most of all with the
+  bases loaded (about -0.24 to -0.29 per swing, since a take often forces in a
+  run). It comes out ahead in a few spots, mostly with two outs, such as 2nd and 3rd
+  (+0.19 vs. 0.00, but on only 98 swings).
+- **Still not a fair comparison.** Batters pick which 3-0 pitches to swing at
+  (likely the hittable ones) and which pitchers to swing against, and those
+  choices aren't in this data.
+
 ## Next
 
-Count-aware run expectancy: the expected runs from each base-out state *and*
-count, so the 3-0 pitch itself can be valued (run expectancy after a take at
-3-1 or a walk, versus after a swing at 3-1, a foul at 3-1 or a ball in play).
+- Selection: Retrosheet doesn't have pitch location or type, so it can't say
+  whether the 3-0 pitches swung at were strikes. Statcast can (zone,
+  pitch type, exit velocity), which would allow comparing swings and takes on
+  similar pitches.
+- Batter and pitcher quality: compare within batters (does the same hitter do
+  better swinging or taking?) or adjust for the pitcher's walk rate.
