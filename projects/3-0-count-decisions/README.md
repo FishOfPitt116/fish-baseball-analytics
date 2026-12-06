@@ -20,18 +20,27 @@ Step 1 takes about 2 minutes on an empty cache and a few seconds after that.
 ## The dataset
 
 `three_oh_pas.parquet`: one row per plate appearance that reached a 3-0 count.
-69,453 rows, 36 columns.
+69,453 rows, 54 columns.
 
 - `swung_3_0`: 0 = the batter took the 3-0 pitch, 1 = the batter swung at it.
 - `pitch_3_0`: Retrosheet's code for the 3-0 pitch. `pitches` is the plate
   appearance's full pitch string, and `pitches_clean` is the same with
   non-pitch markers removed.
-- Game and situation: `season`, `gid`, `date`, `inning`, `top_bot`,
-  `outs_pre`, `br1_pre`/`br2_pre`/`br3_pre` (runners), `score_v`, `score_h`.
+- Game: `season`, `date`, `gid`, `pn` (play number in the game), `inning`,
+  `top_bot`, `score_v`, `score_h`.
+- Game state, from the shared helpers in `R/game_state.R`, before (`_pre`) and
+  after (`_post`) the plate appearance's final play: `outs_pre`/`outs_post`;
+  runner IDs `br1_pre` to `br3_post`; `on1_pre` to `on3_post` (runner on
+  first/second/third); `bases_pre`/`bases_post` (for example `"1_3"`); and
+  `state_pre`/`state_post` (bases and outs, for example `"1_3 2"`, or
+  `"3 outs"`).
+- Runs: `runs` (scored on the play), `runs_roi` (scored from the start of the
+  play to the end of the half-inning, including the play), `inning_runs`, and
+  `inning_complete` (`FALSE` for walk-off and shortened half-innings: 433 rows).
 - Players: `batteam`, `pitteam`, `batter`, `batter_name`, `pitcher`,
   `pitcher_name`, `bathand`, `pithand`.
 - Result of the plate appearance: `event`, `ab`, `single`, `double`, `triple`,
-  `hr`, `walk`, `k`, `hbp`, `sh`, `sf`, `runs`, `rbi`.
+  `hr`, `walk`, `k`, `hbp`, `sh`, `sf`, `rbi`.
 
 ### Definitions
 
@@ -42,6 +51,10 @@ Step 1 takes about 2 minutes on an empty cache and a few seconds after that.
   pitchout variants.
 - **Took:** ball, called strike, hit by pitch.
 - **Plate appearances, not official at-bats,** so walks count.
+- **Game state is at the start of the plate appearance's final play.** If a
+  runner stole or advanced on a wild pitch earlier in the plate appearance,
+  `state_pre` is after that movement, and runs scored on it aren't in
+  `runs_roi`.
 - **Left out:** intentional walks, and 37 plate appearances with no batter
   decision at 3-0 (18 automatic balls or strikes from pitch-clock violations,
   19 that ended before a 3-0 pitch was thrown).
@@ -58,4 +71,7 @@ Step 1 takes about 2 minutes on an empty cache and a few seconds after that.
 
 ## Next
 
-Compare how plate appearances turned out after a take versus a swing.
+Run expectancy: build the base-out run expectancy matrix from complete
+innings, then measure the runs each 3-0 decision gained or lost. Comparing
+take versus swing fairly will need the count in the state (run expectancy at
+3-0 versus 3-1 versus a walk), which the pitch strings provide.

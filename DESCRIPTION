@@ -15,6 +15,7 @@ Imports:
     dplyr,
     Lahman,
     readr,
+    rlang,
     rprojroot,
     tibble
 Suggests:

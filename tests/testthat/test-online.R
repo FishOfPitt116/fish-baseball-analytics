@@ -28,3 +28,35 @@ test_that("2023 game logs and play-by-play download, cache and reload", {
   local_mocked_bindings(fb_download = function(...) stop("should not download"))
   expect_equal(nrow(retro_plays(2023, cols = "gid")), nrow(plays))
 })
+
+test_that("game-state columns are right for a real season", {
+  local_temp_cache()
+  plays <- suppressMessages(retro_plays(2023, cols = c("gametype", game_state_columns))) |>
+    dplyr::filter(gametype == "regular") |>
+    add_base_out_state() |>
+    add_runs_rest_of_inning()
+
+  # In game order, innings never go backwards within a game.
+  expect_true(all(dplyr::summarise(plays, ok = all(diff(inning) >= 0), .by = "gid")$ok))
+
+  # Each game's half-inning runs add up to its final score in the game logs.
+  games <- suppressMessages(retro_gamelogs(2023, cols = c("date", "game_num", "h_team", "h_score", "v_score")))
+  half_innings <- dplyr::distinct(plays, gid, inning, top_bot, inning_runs)
+  expect_equal(sum(half_innings$inning_runs), sum(games$h_score + games$v_score))
+
+  # Almost every half-inning is complete; the rest are walk-offs and the like.
+  complete <- dplyr::distinct(plays, gid, inning, top_bot, inning_complete)
+  expect_gt(mean(complete$inning_complete), 0.99)
+
+  # The run expectancy matrix lands where it's known to be: about half a run
+  # with the bases empty and nobody out, about 2.2 with the bases loaded.
+  re <- plays |>
+    dplyr::filter(inning_complete, state_pre != "3 outs") |>
+    dplyr::summarise(re = mean(runs_roi), .by = "state_pre")
+  expect_setequal(re$state_pre, as.vector(outer(c("___", "1__", "_2_", "12_", "__3", "1_3", "_23", "123"), 0:2, paste)))
+  expect_gt(re$re[re$state_pre == "___ 0"], 0.4)
+  expect_lt(re$re[re$state_pre == "___ 0"], 0.6)
+  expect_gt(re$re[re$state_pre == "123 0"], 1.9)
+  expect_lt(re$re[re$state_pre == "123 0"], 2.6)
+  expect_lt(re$re[re$state_pre == "___ 2"], 0.15)
+})
