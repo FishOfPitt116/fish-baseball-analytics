@@ -161,3 +161,36 @@ test_that("a Statcast season loads from the release files and matches Retrosheet
   expect_equal(names(again), c("game_pk", "zone"))
   expect_equal(nrow(again), nrow(pitches))
 })
+
+test_that("Statcast game state gives the same count-aware matrix as Retrosheet", {
+  sc <- suppressMessages(statcast_pitches(2019, cols = statcast_state_columns)) |>
+    statcast_game_state()
+  plays <- suppressMessages(retro_plays(2019, cols = c("gametype", pitch_columns))) |>
+    dplyr::filter(gametype == "regular") |>
+    add_base_out_state() |>
+    add_runs_rest_of_inning()
+  both <- dplyr::inner_join(
+    re_count_matrix(sc), re_count_matrix(expand_pitches(plays)),
+    by = c("state", "count"), suffix = c("_sc", "_rs")
+  )
+  well_seen <- both$n_rs >= 500
+  expect_gt(sum(well_seen), 150)
+  expect_lt(max(abs(both$re_sc - both$re_rs)[well_seen]), 0.01)
+  expect_lt(max(abs(both$n_sc / both$n_rs - 1)[well_seen]), 0.01)
+
+  # Walk-offs and the like: a few hundred unfinished half-innings, as in Retrosheet.
+  incomplete_sc <- dplyr::n_distinct(dplyr::filter(sc, !inning_complete)[c("game_pk", "inning", "inning_topbot")])
+  incomplete_rs <- dplyr::n_distinct(dplyr::filter(plays, !inning_complete)[c("gid", "inning", "top_bot")])
+  expect_lt(abs(incomplete_sc - incomplete_rs), 5)
+})
+
+test_that("player_ids names every Statcast batter and pitcher", {
+  local_temp_cache()
+  ids <- suppressMessages(player_ids(cols = c("mlbam_id", "retro_id", "name")))
+  expect_gt(nrow(ids), 20000)
+  expect_equal(anyDuplicated(stats::na.omit(ids$mlbam_id)), 0)
+  sc <- suppressMessages(statcast_pitches(2023, cols = c("batter", "pitcher")))
+  players <- unique(c(sc$batter, sc$pitcher))
+  expect_gt(mean(players %in% ids$mlbam_id), 0.995)
+  expect_equal(ids$name[match(660271L, ids$mlbam_id)], "Shohei Ohtani")
+})
