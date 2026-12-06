@@ -97,6 +97,15 @@ projects/<short-name>/
   `by = "season"` for one per season. Build it from **all** plays of whole seasons,
   then apply it to any subset with `add_run_values(rows, matrix)`, which adds `re_pre`,
   `re_post` and `re24`. `base_out_states` lists the 24 states in matrix order.
+- **Pitches and count-aware run expectancy** (`R/count_state.R`): `expand_pitches()`
+  turns game-state plays (loaded with `cols = union(your_cols, pitch_columns)`) into one
+  row per pitch with `count_pre`, `count_post`, `swing`, `pa_end` and `pa_pn` (the `pn`
+  of the plate appearance's final play). `re_count_matrix(pitches, by)` builds the
+  288-state matrix (base-out state x count); `add_pitch_run_values(pitches, matrix)`
+  adds `re_pre`, `re_post` and `run_value`. `count_states` lists the 12 counts.
+- **Pitch strings:** a play during a plate appearance (stolen base, wild pitch) gets its
+  own row, and the batter's later row repeats its pitches, then `.`, then the rest. From
+  2023, strings also contain `.` with no earlier row, so never split on `.` alone.
 - **Play order is `pn`, not row order.** Rows can come back out of game order;
   sort by `gid` and `pn` when order matters.
 - **Never download data any other way.** If a source or data set is missing, add a
@@ -121,8 +130,9 @@ projects/<short-name>/
   storage (needed for Statcast's size) can be added here without touching any loader.
 - `R/utils.R`: `fb_download()` (retries network and 5xx/429 errors; a 404 fails at once
   with a clear message), `check_seasons()`, `to_integer_cols()`.
-- `R/game_state.R`, `R/run_expectancy.R`: helpers that add game-state columns to
-  play-by-play, and build and apply run expectancy matrices (see "Data loaders").
+- `R/game_state.R`, `R/run_expectancy.R`, `R/count_state.R`: helpers that add
+  game-state columns to play-by-play, expand it to pitches, and build and apply run
+  expectancy matrices (see "Data loaders").
 - `R/lahman.R`, `R/retrosheet.R`: the loaders. Each Retrosheet loader downloads and caches
   only the requested seasons that aren't cached yet, then reads every requested season
   from the cache.

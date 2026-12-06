@@ -28,6 +28,14 @@ and loads only the data it needs, through a small set of loader functions
   play and adds `re24`, the runs it added. Build the matrix from all plays,
   then apply it to any subset.
 
+**Pitches and count-aware run expectancy** (`R/count_state.R`), for plays
+loaded with `cols = union(your_cols, pitch_columns)`:
+- `expand_pitches(plays)`: one row per pitch, with the count before and after
+  it, swing or take, and the bases and outs when it was thrown.
+- `re_count_matrix(pitches, by = NULL)`: expected runs for each base-out state
+  and count (288 states).
+- `add_pitch_run_values(pitches, matrix)`: the runs each pitch added or cost.
+
 Each loader takes:
 - `seasons`: one season or a range, for example `2023` or `2015:2024`.
 - `cols`: the columns to keep. Leave it out to get all of them.

@@ -92,3 +92,41 @@ test_that("the run expectancy matrix and run values are right for a real season"
   hr_empty <- dplyr::filter(v, grepl("^HR", event), bases_pre == "___")
   expect_true(all(abs(hr_empty$re24 - 1) < 1e-9))
 })
+
+test_that("pitches and the count-aware matrix are right for a real season", {
+  plays <- suppressMessages(retro_plays(2019, cols = c("gametype", "balls", "strikes", pitch_columns))) |>
+    dplyr::filter(gametype == "regular") |>
+    add_base_out_state() |>
+    add_runs_rest_of_inning()
+  x <- expand_pitches(plays)
+
+  # About 3.9 pitches per plate appearance, and the count before each plate
+  # appearance's last pitch matches Retrosheet's own count.
+  expect_gt(nrow(x), 700000)
+  expect_lt(nrow(x), 770000)
+  last <- dplyr::filter(x, pa_end)
+  expect_gt(nrow(last), 0.999 * sum(plays$pa == 1))
+  expect_gt(mean(last$balls_pre == last$balls & last$strikes_pre == last$strikes), 0.999)
+
+  m <- re_count_matrix(x)
+  re <- function(state, count) m$re[m$state == state & m$count == count]
+  # At 0-0 it's close to the base-out matrix; a hitter's count is worth more.
+  base <- re_matrix(plays)
+  expect_lt(abs(re("___ 0", "0-0") - base$re[base$state == "___ 0"]), 0.01)
+  expect_gt(re("___ 0", "3-0"), re("___ 0", "0-0") + 0.15)
+  expect_lt(re("___ 0", "0-2"), re("___ 0", "0-0") - 0.05)
+
+  # Pitch values add up to each plate appearance's RE24 when nothing happened
+  # during it.
+  v <- add_pitch_run_values(x, m)
+  per_pa <- v |>
+    dplyr::filter(!is.na(pa_pn), inning_complete) |>
+    dplyr::summarise(value = sum(run_value), plays = dplyr::n_distinct(pn), .by = c("gid", "pa_pn")) |>
+    dplyr::filter(plays == 1) |>
+    dplyr::inner_join(
+      dplyr::select(add_run_values(dplyr::filter(plays, pa == 1), base), gid, pa_pn = pn, re24),
+      by = c("gid", "pa_pn")
+    )
+  expect_lt(abs(mean(per_pa$value - per_pa$re24)), 0.005)
+  expect_lt(mean(abs(per_pa$value - per_pa$re24)), 0.01)
+})
