@@ -4,7 +4,7 @@
 #   2. Result of the 3-0 pitch when the batter took it
 #   3. Result of the 3-0 pitch when the batter swung
 #
-# Reads output/three_oh_pas.parquet (built by step 1) and writes three PNGs
+# Reads output/three_oh_pitches.parquet (built by step 1) and writes three PNGs
 # to output/. Run from anywhere in the repo:
 #   Rscript projects/3-0-count-decisions/02_pitch_outcome_charts.R
 
@@ -12,7 +12,7 @@ pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))
 
 out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", "output")
-data_path <- file.path(out_dir, "three_oh_pas.parquet")
+data_path <- file.path(out_dir, "three_oh_pitches.parquet")
 if (!file.exists(data_path)) {
   stop("Run projects/3-0-count-decisions/01_build_dataset.R first to build the dataset.", call. = FALSE)
 }
@@ -110,7 +110,7 @@ save_chart(
 
 took <- three_oh |>
   filter(swung_3_0 == 0) |>
-  count(group = pitch_result(pitch_3_0)) |>
+  count(group = pitch_result) |>
   mutate(group = factor(group, levels = c("Called strike", "Ball", "Hit by pitch"))) |>
   arrange(group)
 
@@ -127,7 +127,7 @@ save_chart(
 
 swung <- three_oh |>
   filter(swung_3_0 == 1) |>
-  count(group = pitch_result(pitch_3_0)) |>
+  count(group = pitch_result) |>
   mutate(group = factor(group, levels = c("Put in play", "Foul", "Swinging strike"))) |>
   arrange(group)
 
