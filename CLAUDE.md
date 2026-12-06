@@ -92,6 +92,11 @@ projects/<short-name>/
   filtering rows: `add_runs_rest_of_inning()` needs every play of each
   half-inning. Leave incomplete half-innings (walk-offs, shortened games) out of
   run expectancy estimates.
+- **Run expectancy** (`R/run_expectancy.R`): `re_matrix(plays, by = NULL)` builds the
+  24-state matrix (`state`, `bases`, `outs`, `re`, `n`) from game-state plays; pass
+  `by = "season"` for one per season. Build it from **all** plays of whole seasons,
+  then apply it to any subset with `add_run_values(rows, matrix)`, which adds `re_pre`,
+  `re_post` and `re24`. `base_out_states` lists the 24 states in matrix order.
 - **Play order is `pn`, not row order.** Rows can come back out of game order;
   sort by `gid` and `pn` when order matters.
 - **Never download data any other way.** If a source or data set is missing, add a
@@ -116,8 +121,8 @@ projects/<short-name>/
   storage (needed for Statcast's size) can be added here without touching any loader.
 - `R/utils.R`: `fb_download()` (retries network and 5xx/429 errors; a 404 fails at once
   with a clear message), `check_seasons()`, `to_integer_cols()`.
-- `R/game_state.R`: game-state helpers that add columns to play-by-play (see
-  "Data loaders").
+- `R/game_state.R`, `R/run_expectancy.R`: helpers that add game-state columns to
+  play-by-play, and build and apply run expectancy matrices (see "Data loaders").
 - `R/lahman.R`, `R/retrosheet.R`: the loaders. Each Retrosheet loader downloads and caches
   only the requested seasons that aren't cached yet, then reads every requested season
   from the cache.

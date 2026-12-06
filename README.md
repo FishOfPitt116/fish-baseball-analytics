@@ -20,6 +20,14 @@ and loads only the data it needs, through a small set of loader functions
   half-inning (`runs_roi`), the half-inning's total, and whether it reached
   three outs. These are the ingredients of run expectancy.
 
+**Run expectancy** (`R/run_expectancy.R`):
+- `re_matrix(plays, by = NULL)`: expected runs to the end of the inning from
+  each of the 24 base-out states, built from complete half-innings. Use
+  `by = "season"` for one matrix per season.
+- `add_run_values(rows, matrix)`: looks up run expectancy before and after each
+  play and adds `re24`, the runs it added. Build the matrix from all plays,
+  then apply it to any subset.
+
 Each loader takes:
 - `seasons`: one season or a range, for example `2023` or `2015:2024`.
 - `cols`: the columns to keep. Leave it out to get all of them.
