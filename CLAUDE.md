@@ -10,20 +10,48 @@ Statcast is planned.
 Rscript -e 'devtools::test()'                              # offline tests, ~10s, default
 FISHBALL_ONLINE_TESTS=true Rscript -e 'devtools::test()'   # also downloads real 2023 Retrosheet data
 Rscript -e 'devtools::document()'                          # regenerate man/ and NAMESPACE after changing roxygen comments
-Rscript projects/<name>/analysis.R                         # run a project, from anywhere in the repo
+Rscript projects/<name>/run_all.R                          # run every step of a project, in order
+Rscript projects/<name>/02_<step>.R                        # run one step (the steps before it must have run)
 ```
 
 In Claude Code cloud sessions, use the **R** environment: its setup script installs R,
 tidyverse, Lahman, arrow, duckdb, devtools and testthat, and it allows
 `www.retrosheet.org`.
 
+## Project structure
+
+Every analysis is a folder under `projects/`, laid out the same way:
+
+```
+projects/<short-name>/
+├── README.md                # question, data, steps, findings so far, next ideas
+├── run_all.R                # runs every numbered step in order (copy it unchanged)
+├── 01_build_dataset.R       # numbered steps, run in number order
+├── 02_<what_it_makes>.R
+└── output/                  # everything the steps generate; git-ignored
+```
+
+- **Steps are numbered** (`01_`, `02_`, ...) and named for what they produce,
+  for example `02_pitch_outcome_charts.R`. Each step reads only the loaders and
+  earlier steps' files in `output/`, and writes only to `output/`.
+- **`run_all.R` finds the numbered steps itself**, so adding a step never
+  means editing it. Each step runs in its own R process, as if run alone.
+- **Each step can run on its own** once the steps before it have run, so
+  redrawing a chart doesn't mean rebuilding a dataset. If a step needs an
+  earlier step's file and it's missing, stop with a message naming that step.
+- **The README is where anyone, person or agent, starts.** It records the
+  question, the data and definitions, a table of steps (what each reads and
+  writes), the findings so far and what's next. Update it whenever a step is
+  added or a result changes.
+- A polished write-up, when wanted, is another numbered step, for example
+  `03_report.Rmd`, rendered to HTML in `output/`.
+
 ## Starting a project
 
-Follow these steps for every new analysis:
-
-1. Create `projects/<short-name>/`, named for the question, for example
-   `projects/2024-pitcher-aging/`.
-2. Add `analysis.R` (or `analysis.qmd` for a report) that starts with:
+1. Copy `projects/example-2023-hr-leaders/` to `projects/<short-name>/`, named
+   for the question (for example `projects/2024-pitcher-aging/`), and rewrite
+   its README and step.
+2. Each step starts with:
 
    ```r
    pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -37,11 +65,15 @@ Follow these steps for every new analysis:
    people <- lahman_tbl("People", cols = c("retroID", "nameFirst", "nameLast"))
    ```
 
-4. Write charts, tables and other generated files to `projects/<short-name>/output/`.
-   Git ignores it; the script recreates it.
-5. Run the script, then show the user what it produced (see "Showing results").
+4. Run `run_all.R`, then show the user what it produced (see "Showing results").
 
-`projects/example-2023-hr-leaders/` is a complete example to copy.
+## Expanding a project
+
+1. Read its README first.
+2. Add the next numbered step, reading earlier steps' output rather than
+   repeating their work.
+3. Run `run_all.R` from scratch to confirm every step still works in order.
+4. Update the README's step table and findings.
 
 ## Data loaders
 

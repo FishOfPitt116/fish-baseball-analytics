@@ -7,7 +7,7 @@
 #   3. Analyze with ordinary tidyverse code.
 #
 # Run from anywhere inside the repository:
-#   Rscript projects/example-2023-hr-leaders/analysis.R
+#   Rscript projects/example-2023-hr-leaders/01_hr_leaders.R
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

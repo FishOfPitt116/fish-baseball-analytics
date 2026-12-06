@@ -33,25 +33,36 @@ Column descriptions:
 Retrosheet player IDs (`batter`, `pitcher`, `h_bat1_id` and so on) match the
 `retroID` column of `lahman_tbl("People")`, which is how to join the two.
 
-## Starting a project
+## Projects
 
-1. Create a folder: `projects/<short-name>/`.
-2. Start the script with:
+Each analysis is a folder under `projects/` with a README (the question, the
+steps, findings so far), numbered steps (`01_build_dataset.R`,
+`02_pitch_outcome_charts.R`, ...) and a `run_all.R` that runs them in order.
+Generated files go to the project's `output/` folder, which git ignores.
 
-   ```r
-   pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
-   library(tidyverse)
+```sh
+Rscript projects/3-0-count-decisions/run_all.R       # run every step
+Rscript projects/3-0-count-decisions/02_pitch_outcome_charts.R   # or one step
+```
 
-   plays  <- retro_plays(2023, cols = c("gid", "gametype", "batter", "event", "hr"))
-   people <- lahman_tbl("People", cols = c("retroID", "nameFirst", "nameLast"))
-   ```
+To start a new project, copy `projects/example-2023-hr-leaders/`. Each step
+starts with:
 
-3. Save charts and tables to `projects/<short-name>/output/`, which git ignores.
+```r
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+library(tidyverse)
+
+plays  <- retro_plays(2023, cols = c("gid", "gametype", "batter", "event", "hr"))
+people <- lahman_tbl("People", cols = c("retroID", "nameFirst", "nameLast"))
+```
 
 Opening `fish-baseball-analytics.Rproj` in RStudio loads the loaders
 automatically through `.Rprofile`. It doesn't load any data.
 
-See `projects/example-2023-hr-leaders/analysis.R` for a complete example.
+| Project | Question |
+|---|---|
+| [`3-0-count-decisions`](projects/3-0-count-decisions/) | On 3-0, how much does taking help versus swinging? |
+| [`example-2023-hr-leaders`](projects/example-2023-hr-leaders/) | Template: 2023 home run leaders |
 
 ## Setup
 

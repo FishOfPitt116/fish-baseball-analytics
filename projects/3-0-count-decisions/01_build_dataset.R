@@ -1,11 +1,11 @@
-# 3-0 count decisions: does taking or swinging on 3-0 pay off?
+# 3-0 count decisions, step 1: build the dataset.
 #
-# Step 1 (this script): build the dataset. One row per 2016-2025 regular-season
-# plate appearance that reached a 3-0 count, with `swung_3_0`:
+# One row per 2016-2025 regular-season plate appearance that reached a 3-0
+# count, with `swung_3_0`:
 #   0 = the batter took the 3-0 pitch, 1 = the batter swung at it.
 #
 # Run from anywhere in the repo:
-#   Rscript projects/3-0-count-decisions/analysis.R
+#   Rscript projects/3-0-count-decisions/01_build_dataset.R
 # Writes output/three_oh_pas.parquet (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
