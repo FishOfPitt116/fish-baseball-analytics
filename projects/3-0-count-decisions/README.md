@@ -21,8 +21,9 @@ minutes; most of it is adding game state to every pitch of ten seasons).
 | `03_run_expectancy.R` | Statcast pitches (every pitch), `three_oh_pitches.parquet` | `re_count_matrix_by_season.parquet`, `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `re_matrix_2016_2025.png`, `re_by_count.png`, `three_oh_value_by_state.png` |
 | `04_retrosheet_check.R` | Retrosheet plays (every pitch), `three_oh_pitch_values.parquet`, `re_count_matrix_2016_2025.parquet` | `retrosheet_match.parquet` |
 | `05_build_all_pitches.R` | Statcast pitches (every pitch) | `all_pitches/season=<year>.parquet` (one file per season) |
+| `06_player_characteristics.R` | `all_pitches/` | `pitcher_characteristics.parquet`, `batter_characteristics.parquet` |
 
-Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4. Statcast comes from
+Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1. Statcast comes from
 the private release files (see the repo README); it's never committed.
 
 ## The dataset
@@ -223,6 +224,32 @@ outcomes.
   less the 108 with no location.
 - **Share of pitches in the strike zone, by count:** 0-0 52.9%, 1-0 54.2%,
   2-0 58.0%, **3-0 61.9%**, 3-1 61.1%, 3-2 57.8%, 0-2 32.4%, 1-2 37.7%.
+
+## Player characteristics (step 6)
+
+Traits of each pitcher and batter, to say why players differ, not only who they
+are. A season's values come only from the player's **earlier** seasons (the
+previous three), shrunk toward the league average of those seasons,
+`(sum + 100 * league) / (n + 100)`, so they never include the pitch being
+predicted. The first season (2016) gets no rows, and a player with no history
+gets the league average and `has_history = FALSE`. Both files have one row per
+player and season (`pitcher` or `batter`, `season`, `n_prior`, `has_history`).
+
+- **Pitchers:** `zone_rate` (overall, in hitter's counts, when ahead, with three
+  balls), `first_pitch_zone`, `velocity`, `fastball_share`, `heart_share`
+  (Statcast zone 5), `walk_rate`, `strikeout_rate`.
+- **Batters:** `chase_rate`, `zone_swing_rate`, `zone_contact_rate`,
+  `swing_rate_hitters`, `swing_rate_three_balls`, `zone_height`,
+  `contact_quality`, `walk_rate`, `strikeout_rate`.
+- **Coverage:** 7,489 pitcher-seasons and 7,238 batter-seasons; 76% and 78% have
+  history. Of the 3-0 pitches since 2017, 87% have a pitcher with history and
+  93% a batter.
+- **Stability** (earlier seasons vs. the same season, players with 300+
+  qualifying pitches): batters' chase rate 0.82, zone contact 0.79, zone swing
+  0.78, zone height 0.79; pitchers' velocity 0.90, fastball share 0.82, zone
+  rate 0.57, zone rate when ahead 0.66, in hitter's counts 0.49, heart share
+  0.40. Zone rate with three balls is only measurable for 17 pitchers, so it
+  will carry little weight.
 
 ## Next
 
