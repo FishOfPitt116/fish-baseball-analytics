@@ -11,8 +11,9 @@ register. Retrosheet play-by-play is used only to check the Statcast results
 
 ## Steps
 
-Run everything: `Rscript projects/3-0-count-decisions/run_all.R` (about 10
-minutes; most of it is adding game state to every pitch of ten seasons).
+Run everything: `Rscript projects/3-0-count-decisions/run_all.R` (about 17
+minutes; most of it is adding game state to every pitch of ten seasons and
+fitting the zone models).
 
 | Step | Reads | Writes to `output/` |
 |---|---|---|
@@ -22,8 +23,9 @@ minutes; most of it is adding game state to every pitch of ten seasons).
 | `04_retrosheet_check.R` | Retrosheet plays (every pitch), `three_oh_pitch_values.parquet`, `re_count_matrix_2016_2025.parquet` | `retrosheet_match.parquet` |
 | `05_build_all_pitches.R` | Statcast pitches (every pitch) | `all_pitches/season=<year>.parquet` (one file per season) |
 | `06_player_characteristics.R` | `all_pitches/` | `pitcher_characteristics.parquet`, `batter_characteristics.parquet` |
+| `07_zone_model_comparison.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_model_scores.csv`, `zone_model_test_predictions.parquet`, `zone_model_scores.png` |
 
-Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1. Statcast comes from
+Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
 
 ## The dataset
@@ -251,15 +253,104 @@ player and season (`pitcher` or `batter`, `season`, `n_prior`, `has_history`).
   0.40. Zone rate with three balls is only measurable for 17 pitchers, so it
   will carry little weight.
 
+## Zone model comparison (step 7)
+
+How well can the chance a 3-0 pitch is in the strike zone (any part of the ball
+touches it) be predicted from the pitcher, the batter and the situation? This is
+the shared first stage of the auto-take and green-light questions. Every model
+below is fit on the same pitches and scored on 3-0 pitches it hasn't seen.
+
+- **Splits:** train 2017-2022 (2016 has no earlier seasons for the
+  characteristics), validation 2023 (early stopping, penalties, tree depth),
+  test 2024-2025 (13,978 3-0 pitches, scored once).
+- **Models:** boosted trees (xgboost, depth 4 or 6 picked on validation), a
+  mixed model with random effects per pitcher and batter (`mgcv::bam`, empirical
+  Bayes), a penalized regression (glmnet) and a plain logistic regression on
+  the 10 inputs the trees rely on most (picked on the training seasons only).
+- **Two training sets:** every count (the count as 11 0/1 inputs, read off at
+  3-0) or 3-0 pitches only (40,530). **Two tracks:** the pitcher's and batter's
+  characteristics only, or also each player's identity (a shrunk effect, or the
+  player's overall rate with the pitch's own season left out). A player needs
+  200 training pitches (10 in the 3-0-only set) to get an effect of their own.
+- **Baselines:** the overall 3-0 zone rate (61.5% in the training seasons) and
+  the count alone, which score the same.
+- **Gain** is log loss improvement over the overall 3-0 rate on the test
+  pitches, with a 95% interval from resampling batters (positive is better).
+  `zone_model_scores.png` plots it.
+
+| Model | Trained on | Inputs | Gain | AUC | Calibration slope |
+|---|---|---|---|---|---|
+| xgboost | every count | characteristics + identity | +0.0029 (+0.0017, +0.0042) | 0.544 | 1.05 |
+| xgboost | 3-0 only | characteristics + identity | +0.0028 (+0.0017, +0.0038) | 0.542 | 1.13 |
+| xgboost | every count | characteristics | +0.0025 (+0.0015, +0.0036) | 0.543 | 1.12 |
+| Penalized regression | 3-0 only | characteristics | +0.0025 (+0.0012, +0.0037) | 0.542 | 0.92 |
+| xgboost | 3-0 only | characteristics | +0.0022 (+0.0009, +0.0035) | 0.542 | 0.86 |
+| Empirical Bayes | 3-0 only | characteristics | +0.0022 (+0.0008, +0.0036) | 0.540 | 0.79 |
+| Logistic, top 10 inputs | 3-0 only | characteristics | +0.0017 (+0.0008, +0.0026) | 0.536 | 1.13 |
+| Empirical Bayes | every count | characteristics | +0.0007 (-0.0000, +0.0016) | 0.516 | 0.62 |
+| Penalized regression | every count | characteristics | +0.0003 (-0.0005, +0.0011) | 0.516 | 0.63 |
+| Logistic, top 10 inputs | every count | characteristics | +0.0006 (-0.0002, +0.0013) | 0.514 | 0.58 |
+| Empirical Bayes | every count | characteristics + identity | -0.0027 (-0.0043, -0.0010) | 0.506 | 0.11 |
+| Empirical Bayes + 3-0 effect | every count | characteristics + identity | -0.0034 (-0.0055, -0.0015) | 0.515 | 0.21 |
+| Count only | every count | the count | +0.0000 | 0.500 | |
+
+(The full 19 rows are in `zone_model_scores.csv`.)
+
+- **A weak but real signal.** The best models gain about 0.0025 log loss (0.4%)
+  with an AUC of 0.54; the intervals exclude zero. Across deciles of the
+  winner's prediction, the chance runs from about 55% to 67%, against 61.5%
+  overall. Where the pitch goes is mostly unpredictable from what is known
+  before it is thrown.
+- **The top models are tied.** Seven candidates are within about 0.0007 of each
+  other, inside their intervals. Which one is best on validation is noise (it
+  changed between runs).
+- **Pooling every count doesn't help.** xgboost does as well either way, and
+  the linear models do much worse on every count (about +0.0005 vs. +0.0022).
+  Their calibration slopes are 0.56-0.63, so the traits' effects are weaker at
+  3-0 than in other counts and one shared effect per trait is too strong. The
+  count is in those models only as a level shift (no count-by-trait
+  interactions), so this doesn't show other counts carry no information. The
+  characteristics are also measured on all of a player's pitches, so other
+  counts feed in that way.
+- **Player identity doesn't help.** No gain on 3-0 only, and it hurts the
+  every-count mixed models. Identity effects learned on 2017-2022 are stale by
+  2024-2025.
+- **Inputs the trees rely on most** (by gain, training seasons only; the ranking,
+  not an effect size). Every count: the pitcher's zone rate when ahead, zone
+  rate, walk rate, first-pitch zone rate and zone rate in hitter's counts,
+  the batter's contact quality, throwing hand, outs, runner on second.
+  3-0 only: the pitcher's walk rate, zone rate with three balls, share thrown
+  over the middle, zone rate when ahead, first-pitch zone rate, velocity, and
+  the batter's contact quality, zone height, chase rate and walk rate. Pitcher
+  command and the batter's contact quality lead in both; the situation inputs are
+  minor.
+
+Caveats: intervals resample batters, not pitchers. The validation scores are a
+little flattering, since validation chose early stopping and penalties; the test
+scores are clean. xgboost isn't exactly repeatable (multithreading): rerunning
+moved test gains by up to 0.0004, including the short lists and so the top-10
+models, which is well inside the intervals.
+
 ## Next
 
-The plan, agreed in discussion, replaces the "same pitches" comparison with a
-model of where pitchers throw:
+Stage A (the zone model) still to do before it can feed the policies:
+
+- **Count-by-trait interactions** in the pooled linear models, to test fairly
+  whether other counts' pitches help.
+- **A compact model:** a handful of pitcher traits plus the batter's contact
+  quality, with the number of inputs chosen on validation, and its coefficients
+  (direction and size of each trait).
+- **Importance:** permutation importance by group on the held-out 3-0 pitches,
+  with intervals.
+- **The final fit** and the chance a pitch is in the zone for any batter, pitcher
+  and situation at 3-0, with uncertainty.
+
+The wider plan replaces the "same pitches" comparison with a model of where
+pitchers throw:
 
 - **Stage A, shared:** `p = P(pitch is in the zone | batter, pitcher, game
-  situation)`, fit on every pitch with the count as an input and read off at
-  3-0. Check it on held-out 3-0 pitches against a 3-0-only model, and test each
-  factor's importance there.
+  situation)`. Step 7 found that fitting on every count and reading off 3-0 is
+  no better than fitting on 3-0 pitches only, so the simpler 3-0 model will do.
 - **Auto-take:** the value of taking is `p * value_if_strike + (1 - p) *
   value_if_ball` (umpires assumed to call the zone, as automated ball-strike
   calling will).

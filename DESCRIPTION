@@ -13,13 +13,17 @@ Imports:
     arrow,
     curl,
     dplyr,
+    glmnet,
     jsonlite,
     Lahman,
+    Matrix,
+    mgcv,
     openssl,
     readr,
     rlang,
     rprojroot,
-    tibble
+    tibble,
+    xgboost
 Suggests:
     baseballr,
     ggplot2,
