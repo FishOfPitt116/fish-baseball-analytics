@@ -20,8 +20,9 @@ minutes; most of it is adding game state to every pitch of ten seasons).
 | `02_pitch_outcome_charts.R` | `three_oh_pitches.parquet` | `pie_1_took_vs_swung.png`, `pie_2_took_results.png`, `pie_3_swung_results.png` |
 | `03_run_expectancy.R` | Statcast pitches (every pitch), `three_oh_pitches.parquet` | `re_count_matrix_by_season.parquet`, `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `re_matrix_2016_2025.png`, `re_by_count.png`, `three_oh_value_by_state.png` |
 | `04_retrosheet_check.R` | Retrosheet plays (every pitch), `three_oh_pitch_values.parquet`, `re_count_matrix_2016_2025.parquet` | `retrosheet_match.parquet` |
+| `05_build_all_pitches.R` | Statcast pitches (every pitch) | `all_pitches/season=<year>.parquet` (one file per season) |
 
-Steps 1 and 3 take about 5 minutes each, step 4 about 2. Statcast comes from
+Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4. Statcast comes from
 the private release files (see the repo README); it's never committed.
 
 ## The dataset
@@ -195,10 +196,48 @@ Statcast reproduces (step 4):
   of getting to 3-0 and of everything after the 3-0 pitch, so it was replaced
   by the per-pitch values above.
 
+## Every pitch (step 5)
+
+`all_pitches/`: one row per regular-season pitch of 2016-2025, 6,690,644 rows,
+one Parquet file per season. Read it with
+`arrow::open_dataset("projects/3-0-count-decisions/output/all_pitches")`.
+It's for modelling where pitchers throw (in the zone or not) from what is
+known before the pitch, with the count as one input, and later the swing
+outcomes.
+
+- **Before the pitch:** `batter`, `pitcher`, `stand`, `p_throws`,
+  `n_thruorder_pitcher`, `balls`, `strikes`, `count_pre`, `outs_pre`,
+  `bases_pre`, `state_pre`, `inning`, `inning_topbot`, `pitcher_home`,
+  `bat_score`, `fld_score`, `score_margin` (batting team's lead).
+- **What happened:** `swing` (TRUE swing, FALSE take), `description`, `events`,
+  `pitch_type`, `release_speed`, `pfx_x`, `pfx_z`, `plate_x`, `plate_z`,
+  `sz_top`, `sz_bot`, `zone`, `in_zone` (Statcast's zone 1-9), and the batted
+  ball (`bb_type`, `launch_speed`, `launch_angle`,
+  `estimated_woba_using_speedangle`, `woba_value`).
+- **`in_strike_zone`:** any part of the ball touches the zone (the rulebook
+  definition, and ABS's), from `in_strike_zone()`. It differs from `in_zone`
+  on 0.09% of pitches (6,029).
+- **Left out** (`zone_model_exclusion()`): 26,374 pitches in intentional-walk
+  plate appearances, 12,008 with no location, 2,179 automatic balls and
+  strikes, 690 pitchouts. The 3-0 pitches are 69,407, the 69,515 of step 1
+  less the 108 with no location.
+- **Share of pitches in the strike zone, by count:** 0-0 52.9%, 1-0 54.2%,
+  2-0 58.0%, **3-0 61.9%**, 3-1 61.1%, 3-2 57.8%, 0-2 32.4%, 1-2 37.7%.
+
 ## Next
 
-- **Selection:** batters choose which 3-0 pitches to swing at and against
-  whom. Compare swings and takes on similar pitches (location, pitch type,
-  speed), and within batters.
-- **Feature importance:** which batter and pitch traits go with a swing paying
-  off, then a model of when swinging beats taking.
+The plan, agreed in discussion, replaces the "same pitches" comparison with a
+model of where pitchers throw:
+
+- **Stage A, shared:** `p = P(pitch is in the zone | batter, pitcher, game
+  situation)`, fit on every pitch with the count as an input and read off at
+  3-0. Check it on held-out 3-0 pitches against a 3-0-only model, and test each
+  factor's importance there.
+- **Auto-take:** the value of taking is `p * value_if_strike + (1 - p) *
+  value_if_ball` (umpires assumed to call the zone, as automated ball-strike
+  calling will).
+- **Green light:** swing at strikes, take balls: `p * S + (1 - p) *
+  value_if_ball`, where `S` is the value of swinging at a 3-0 strike, from a
+  swing model by batter, pitcher and situation.
+- **Limits to keep in mind:** pitchers may change where they throw if hitters
+  swing more, and a green-light hitter would sometimes chase balls.
