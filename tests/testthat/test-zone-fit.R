@@ -253,3 +253,42 @@ test_that("asking for identity effects when nobody has enough pitches is a clear
   # The characteristics-only fit doesn't need any player to have a level.
   expect_no_error(fit_zone_model(train, "bam", zone_groups, id = FALSE, min_pitches = 5000))
 })
+
+# A pitcher's zone rate matters the opposite way at 3-0 from every other count.
+flip_toy <- function(n, seed) {
+  d <- fit_toy(n, seed)
+  slope <- ifelse(d$count_pre == "3-0", -6, 6)
+  d$in_strike_zone <- stats::runif(n) < stats::plogis(slope * (d$p_zone_rate - 0.5))
+  d
+}
+
+# Predicted chance for a high-zone-rate pitcher minus a low one, at `count`.
+zone_rate_effect <- function(fit, count) {
+  d <- flip_toy(2, 9)
+  d[, grep("^[pb]_", names(d))] <- 0.5
+  d[2, ] <- d[1, ]
+  d$p_zone_rate <- c(0.65, 0.35)
+  diff(rev(predict_zone(fit, d, count = count)))
+}
+
+test_that("count interactions let a trait's effect differ at 3-0", {
+  train <- flip_toy(20000, 1)
+  valid <- flip_toy(4000, 2)
+  for (model in c("glmnet", "logistic")) {
+    shared <- fit_zone_model(train, model, zone_groups, valid = valid)
+    expect_gt(zone_rate_effect(shared, "3-0"), 0)
+    for (kind in c("3-0", "balls_strikes")) {
+      fit <- fit_zone_model(train, model, zone_groups, valid = valid, count_interactions = kind)
+      expect_lt(zone_rate_effect(fit, "3-0"), zone_rate_effect(shared, "3-0") - 0.1)
+      expect_gt(zone_rate_effect(fit, "0-0"), 0)
+    }
+    fit <- fit_zone_model(train, model, zone_groups, valid = valid, count_interactions = "3-0")
+    expect_lt(zone_rate_effect(fit, "3-0"), 0)
+  }
+})
+
+test_that("count interactions are only for the regressions, with the count as an input", {
+  train <- flip_toy(500, 1)
+  expect_error(fit_zone_model(train, "xgboost", zone_groups, count_interactions = "3-0"), "glmnet or logistic")
+  expect_error(fit_zone_model(train, "logistic", c("pitcher", "hand"), count_interactions = "3-0"), "count")
+})
