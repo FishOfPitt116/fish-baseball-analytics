@@ -26,6 +26,7 @@ fitting the zone models).
 | `07_zone_model_comparison.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_model_scores.csv`, `zone_model_test_predictions.parquet`, `zone_model_scores.png` |
 | `08_count_interaction_test.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `count_interaction_scores.csv`, `count_interaction_differences.csv` |
 | `09_compact_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_test_predictions.parquet` | `compact_model_order.csv`, `compact_model_sizes.csv`, `compact_model_scores.csv`, `compact_model_effects.csv` |
+| `10_zone_importance.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_importance_groups.csv`, `zone_importance_without.csv`, `zone_importance_inputs.csv`, `zone_importance_effects.csv` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -341,7 +342,7 @@ below is fit on the same pitches and scored on 3-0 pitches it hasn't seen.
   thrown over the middle, velocity and strikeout rate, and the batter's walk
   rate, zone contact rate, chase rate, zone swing rate and contact quality.
   This ranking scores one column at a time, so it can understate an input spread
-  over several columns, such as the situation.
+  over several columns, such as the situation (see step 10).
 
 Caveats: intervals resample batters, not pitchers. The validation scores are a
 little flattering, since validation chose early stopping and penalties. The test
@@ -398,12 +399,43 @@ three scored best.
   who find the zone with three balls keep doing it, and hitters who make better
   contact see fewer strikes. These are associations, not causes.
 
+## What the zone model relies on (step 10)
+
+Step 7's penalized regression on 3-0 pitches (pitcher and batter
+characteristics, situation, handedness), examined on the 2024-2025 pitches.
+This describes the model; it wasn't used to choose inputs.
+
+| Group | Rise in log loss when shuffled | Rise when refit without it |
+|---|---|---|
+| Pitcher traits | 0.0023 (0.0015, 0.0031) | 0.0016 (0.0009, 0.0024) |
+| Game situation | 0.0021 (0.0012, 0.0030) | 0.0007 (-0.0001, 0.0017) |
+| Batter traits | 0.0003 (0.0000, 0.0007) | 0.0001 (-0.0002, 0.0004) |
+| Handedness | 0.0002 (-0.0001, 0.0004) | 0.0001 (-0.0002, 0.0003) |
+
+| Input, from its 10th to 90th percentile | Change in zone chance |
+|---|---|
+| Inning (1st to 8th) | -3.5 points |
+| Pitcher's walk rate (6% to 10%) | -3.3 points |
+| Pitcher's zone rate with three balls (55% to 63%) | +2.5 points |
+| Batter's contact quality (.291 to .356) | -2.2 points |
+| Pitcher's first-pitch zone rate (49% to 57%) | +1.6 points |
+| Batter's chase rate (22% to 34%) | -1.5 points |
+
+- **Pitcher traits matter most, and the situation matters too.** The inning and
+  the runners on base are the two inputs that hurt most when shuffled. With
+  first base open and a runner on second or third, the 2017-2022 zone rate was
+  54-57%, against 63% with the bases empty.
+- **The situation result is less firm:** refitting without it loses less, with
+  an interval that includes zero.
+- **Batter traits add little as a group,** though contact quality and chase rate
+  move the chance in the expected direction.
+- Correlated traits (the pitcher's several zone rates) share credit, so a single
+  trait's size or sign shouldn't be read on its own.
+
 ## Next
 
 Stage A (the zone model) still to do before it can feed the policies:
 
-- **Importance:** permutation importance by group on the held-out 3-0 pitches,
-  with intervals.
 - **The final fit** and the chance a pitch is in the zone for any batter, pitcher
   and situation at 3-0, with uncertainty.
 
