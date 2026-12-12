@@ -28,6 +28,23 @@ fitting the zone models).
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
 
+## Figures
+
+Charts made for writing about the project live in `figures/`, one script per
+chart. The number on a script says which step's output it draws. `run_all.R`
+runs them after the steps, or run one on its own:
+
+```sh
+Rscript projects/3-0-count-decisions/figures/01_swing_rate_by_season.R
+```
+
+`figures/theme.R` holds what the charts share (colors, theme, the key beside the
+footnote). The charts from steps 2, 3 and 7 are still drawn inside those steps.
+
+| Figure script | Reads | Writes to `output/figures/` |
+|---|---|---|
+| `01_swing_rate_by_season.R` | `three_oh_pitches.parquet` | `swing_rate_by_season.png` |
+
 ## The dataset
 
 `three_oh_pitches.parquet`: one row per 3-0 pitch, which is also one row per

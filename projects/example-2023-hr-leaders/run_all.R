@@ -1,6 +1,7 @@
 # Runs every step of this project in order: each numbered script (01_*.R,
 # 02_*.R, ...) in this folder, from the first to the last. A new step only
-# needs the next number; nothing here changes.
+# needs the next number; nothing here changes. Then the numbered figure scripts
+# in figures/, if the project has any.
 #
 # Run from anywhere in the repo:
 #   Rscript projects/<project>/run_all.R
@@ -25,13 +26,18 @@ project_dir <- local({
 steps <- sort(list.files(project_dir, pattern = "^[0-9]{2}_.*\\.R$", full.names = TRUE))
 if (length(steps) == 0) stop("No numbered steps (01_*.R, ...) found in ", project_dir, call. = FALSE)
 
-# Each step runs in its own fresh R process, exactly as if run on its own.
+# Figure scripts draw from what the steps wrote, so they run last. Shared code
+# in figures/ (no number) isn't run on its own.
+figures <- sort(list.files(file.path(project_dir, "figures"), pattern = "^[0-9]{2}_.*\\.R$",
+                           full.names = TRUE))
+
+# Each script runs in its own fresh R process, exactly as if run on its own.
 rscript <- file.path(R.home("bin"), "Rscript")
-for (step in steps) {
+for (step in c(steps, figures)) {
   message("\n== ", basename(step), " ==")
   status <- system2(rscript, shQuote(step))
   if (status != 0) {
     stop(basename(step), " failed, so the later steps weren't run.", call. = FALSE)
   }
 }
-message("\nAll ", length(steps), " step(s) finished.")
+message("\nAll ", length(steps), " step(s) and ", length(figures), " figure(s) finished.")

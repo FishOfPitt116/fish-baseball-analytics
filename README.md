@@ -87,6 +87,8 @@ Retrosheet player IDs (`batter`, `pitcher`, `h_bat1_id` and so on) match the
 Each analysis is a folder under `projects/` with a README (the question, the
 steps, findings so far), numbered steps (`01_build_dataset.R`,
 `02_pitch_outcome_charts.R`, ...) and a `run_all.R` that runs them in order.
+A project can also have a `figures/` folder of chart scripts, numbered for the
+step whose output they draw, which `run_all.R` runs after the steps.
 Generated files go to the project's `output/` folder, which git ignores.
 
 ```sh
