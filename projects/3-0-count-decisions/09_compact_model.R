@@ -1,9 +1,10 @@
 # 3-0 count decisions, step 9: a small zone model that can be explained.
 #
 # A plain logistic regression on 3-0 pitches: the batter's contact quality plus
-# a few pitcher traits (step 8 showed other counts' pitches add nothing).
+# a few pitcher traits and parts of the game situation (step 8 showed other
+# counts' pitches add nothing; step 10 that the situation matters).
 #
-#   - The order the pitcher traits are added in comes from the training seasons
+#   - The order the other inputs are added in comes from the training seasons
 #     only (2017-2022), leaving one season out at a time.
 #   - The number of inputs (3, 5 or 7) is chosen on 2023.
 #   - Only the chosen size is scored on 2024-2025, and compared pitch by pitch
@@ -34,14 +35,21 @@ sizes <- c(3, 5, 7)
 
 pitches <- arrow::open_dataset(file.path(out_dir, "all_pitches")) |>
   filter(season >= !!min(train_seasons), count_pre == "3-0") |>
-  select(season, game_pk, at_bat_number, pitch_number, pitcher, batter, count_pre, in_strike_zone) |>
-  collect()
+  select(season, game_pk, at_bat_number, pitch_number, pitcher, batter, count_pre, in_strike_zone,
+         bases_pre, outs_pre, score_margin, inning, n_thruorder_pitcher, pitcher_home) |>
+  collect() |>
+  arrange(game_pk, at_bat_number, pitch_number)
 d <- zone_model_data(
   pitches,
   arrow::read_parquet(file.path(out_dir, "pitcher_characteristics.parquet")),
   arrow::read_parquet(file.path(out_dir, "batter_characteristics.parquet"))
 ) |>
   filter(!is.na(in_strike_zone))
+# The situation as the numbers the model reads, unscaled, so they can be chosen
+# one at a time.
+no_scaling <- tibble(name = character(), mean = numeric(), sd = numeric())
+situation <- as_tibble(zone_features(d, "situation", scaling = no_scaling)$x)
+d[names(situation)] <- situation
 train <- filter(d, season %in% train_seasons)
 valid <- filter(d, season == valid_season)
 test <- filter(d, season %in% test_seasons)
@@ -50,14 +58,14 @@ cat("3-0 pitches, train / validation / test:", nrow(train), "/", nrow(valid), "/
 # Choose ----------------------------------------------------------------------
 
 order_added <- forward_select(
-  train, candidates = paste0("p_", characteristic_names("pitcher")),
+  train, candidates = c(paste0("p_", characteristic_names("pitcher")), names(situation)),
   forced = "b_contact_quality", max_size = max(sizes)
 )
 cat("\nThe order inputs were added in (log loss on left-out training seasons):\n")
 print(mutate(order_added, cv_log_loss = round(cv_log_loss, 5)))
 
 fit_size <- function(size) {
-  fit_zone_model(train, "logistic", c("pitcher", "batter"), keep = order_added$feature[seq_len(size)])
+  fit_zone_model(train, "logistic", c("situation", "pitcher", "batter"), keep = order_added$feature[seq_len(size)])
 }
 by_size <- tibble(size = sizes) |>
   mutate(valid_log_loss = map_dbl(size, \(s) log_loss(valid$in_strike_zone, predict_zone(fit_size(s), valid))))
