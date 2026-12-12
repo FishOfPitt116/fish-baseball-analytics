@@ -170,7 +170,24 @@ zone_x <- function(recipe, data) {
       b_id_rate = id_rate(recipe$id_tables$batter, data$batter, recipe$overall, recipe$k_id)
     )
   }
+  if (recipe$count_interactions != "none") x <- cbind(x, count_interaction_cols(x, data$count_pre, recipe$count_interactions))
   x
+}
+
+# The players' columns (traits and handedness), each multiplied by the 3-0 flag
+# or by the balls and the strikes, so their effects can change with the count.
+count_interaction_cols <- function(x, count, kind) {
+  traits <- x[, grep("^([pb]_|stand_r$|throws_r$)", colnames(x)), drop = FALSE]
+  by <- if (kind == "3-0") {
+    list("3_0" = as.numeric(count == "3-0"))
+  } else {
+    list(balls = as.numeric(substr(count, 1, 1)), strikes = as.numeric(substr(count, 3, 3)))
+  }
+  do.call(cbind, unname(Map(function(value, name) {
+    out <- traits * value
+    colnames(out) <- paste0(colnames(traits), ":", name)
+    out
+  }, by, names(by))))
 }
 
 at_3_0 <- function(data) as.numeric(data$count_pre == "3-0")
@@ -232,12 +249,23 @@ id_sparse <- function(data, known) {
 #' @param nrounds The most trees xgboost may grow.
 #' @param deviation_3_0 Add the 3-0-only player effect (`"bam"` with `id`).
 #' @param alpha The elastic-net mix for `"glmnet"` (1 is the lasso, 0 ridge).
+#' @param count_interactions Let the effects of the pitcher's and batter's
+#'   characteristics and handedness change with the count (`"glmnet"` and
+#'   `"logistic"` only, with `"count"` among the `groups`): `"3-0"` adds a
+#'   separate effect at 3-0, `"balls_strikes"` an effect per ball and per
+#'   strike. The default, `"none"`, gives one effect for every count.
 #' @return A fitted model for [predict_zone()].
 #' @export
 fit_zone_model <- function(train, model = c("xgboost", "bam", "glmnet", "logistic"), groups = zone_feature_groups,
                            id = FALSE, keep = NULL, valid = NULL, min_pitches = 200, nthreads = 4,
-                           params = list(), nrounds = 500, deviation_3_0 = FALSE, alpha = 0.5) {
+                           params = list(), nrounds = 500, deviation_3_0 = FALSE, alpha = 0.5,
+                           count_interactions = c("none", "3-0", "balls_strikes")) {
   model <- match.arg(model)
+  count_interactions <- match.arg(count_interactions)
+  if (count_interactions != "none") {
+    if (!model %in% c("glmnet", "logistic")) stop("count_interactions needs a glmnet or logistic model.", call. = FALSE)
+    if (!"count" %in% groups) stop("count_interactions needs the count among the input groups.", call. = FALSE)
+  }
   train <- train[!is.na(train$in_strike_zone), ]
   y <- as.numeric(train$in_strike_zone)
 
@@ -248,7 +276,7 @@ fit_zone_model <- function(train, model = c("xgboost", "bam", "glmnet", "logisti
   overall <- mean(y)
   recipe <- list(
     model = model, groups = groups, scaling = f$scaling, base_features = base, id = id,
-    overall = overall, k_id = 100
+    overall = overall, k_id = 100, count_interactions = count_interactions
   )
   known <- list()
   if (id && model != "logistic") {

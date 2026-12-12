@@ -16,7 +16,8 @@ fit_zone_model(
   params = list(),
   nrounds = 500,
   deviation_3_0 = FALSE,
-  alpha = 0.5
+  alpha = 0.5,
+  count_interactions = c("none", "3-0", "balls_strikes")
 )
 }
 \arguments{
@@ -44,6 +45,12 @@ penalty (glmnet) on.}
 \item{deviation_3_0}{Add the 3-0-only player effect (\code{"bam"} with \code{id}).}
 
 \item{alpha}{The elastic-net mix for \code{"glmnet"} (1 is the lasso, 0 ridge).}
+
+\item{count_interactions}{Let the effects of the pitcher's and batter's
+characteristics and handedness change with the count (\code{"glmnet"} and
+\code{"logistic"} only, with \code{"count"} among the \code{groups}): \code{"3-0"} adds a
+separate effect at 3-0, \code{"balls_strikes"} an effect per ball and per
+strike. The default, \code{"none"}, gives one effect for every count.}
 }
 \value{
 A fitted model for \code{\link[=predict_zone]{predict_zone()}}.

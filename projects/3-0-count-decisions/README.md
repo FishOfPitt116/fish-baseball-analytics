@@ -24,6 +24,7 @@ fitting the zone models).
 | `05_build_all_pitches.R` | Statcast pitches (every pitch) | `all_pitches/season=<year>.parquet` (one file per season) |
 | `06_player_characteristics.R` | `all_pitches/` | `pitcher_characteristics.parquet`, `batter_characteristics.parquet` |
 | `07_zone_model_comparison.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_model_scores.csv`, `zone_model_test_predictions.parquet`, `zone_model_scores.png` |
+| `08_count_interaction_test.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `count_interaction_scores.csv`, `count_interaction_differences.csv` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -348,12 +349,37 @@ scores are clean. xgboost isn't exactly repeatable (multithreading): rerunning
 moved test gains by up to 0.0004, including the short lists and so the top-10
 models, which is well inside the intervals.
 
+## Do other counts help, with effects that change by count? (step 8)
+
+Step 7's linear models did much worse on every count than on 3-0 pitches alone,
+but gave each trait one effect for every count. Step 8 refits the penalized
+regression letting the pitcher's and batter's traits and handedness have a
+different effect by count. Same splits as step 7, so this is a second look at
+the 2024-2025 test pitches.
+
+| Model (penalized regression) | Gain over the 3-0 rate | AUC |
+|---|---|---|
+| 3-0 pitches only | +0.0025 (+0.0012, +0.0037) | 0.542 |
+| Every count, effects by balls and strikes | +0.0024 (+0.0010, +0.0037) | 0.541 |
+| Every count, separate 3-0 effects | +0.0021 (+0.0011, +0.0030) | 0.540 |
+| Every count, one effect per trait | +0.0007 (-0.0001, +0.0015) | 0.516 |
+
+- **The shared effect was the problem.** Letting effects change with the count
+  gains 0.0014-0.0017 over one effect per trait (both intervals exclude zero).
+- **Other counts add nothing beyond that.** Against 3-0 only, the two flexible
+  models score -0.0004 (-0.0010, +0.0002) and -0.0001 (-0.0010, +0.0008). The
+  final zone model can train on 3-0 pitches only.
+- **Pitcher traits act differently at 3-0.** For example, zone rate when ahead
+  has a slightly positive shared effect and a negative one at 3-0. The traits are
+  correlated, so no single number should be read on its own.
+- This step runs glmnet's whole penalty path. Step 7 used the default, which
+  stops early, so its every-count penalized regression reads +0.0003 rather than
+  +0.0007. Its conclusions don't change.
+
 ## Next
 
 Stage A (the zone model) still to do before it can feed the policies:
 
-- **Count-by-trait interactions** in the pooled linear models, to test fairly
-  whether other counts' pitches help.
 - **A compact model:** a handful of pitcher traits plus the batter's contact
   quality, with the number of inputs chosen on validation, and its coefficients
   (direction and size of each trait).
