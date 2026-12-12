@@ -27,6 +27,7 @@ fitting the zone models).
 | `08_count_interaction_test.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `count_interaction_scores.csv`, `count_interaction_differences.csv` |
 | `09_compact_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_test_predictions.parquet` | `compact_model_order.csv`, `compact_model_sizes.csv`, `compact_model_scores.csv`, `compact_model_effects.csv` |
 | `10_zone_importance.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_importance_groups.csv`, `zone_importance_without.csv`, `zone_importance_inputs.csv`, `zone_importance_effects.csv` |
+| `11_final_zone_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, player IDs | `zone_model_final.rds`, `zone_chances_2025.parquet`, `zone_model_rolling_scores.csv`, `zone_model_rolling_calibration.csv` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -437,19 +438,58 @@ This describes the model; it wasn't used to choose inputs.
 - Correlated traits (the pitcher's several zone rates) share credit, so a single
   trait's size or sign shouldn't be read on its own.
 
+## The final zone model (step 11)
+
+A penalized regression on 3-0 pitches with the pitcher's and batter's
+characteristics, the situation and handedness.
+
+**How accurate it is:** each season scored by a model fit only on the seasons
+before it (from 2017). There is no 2026 data yet.
+
+| Season scored | 3-0 pitches | Gain over the flat rate | AUC |
+|---|---|---|---|
+| 2021 | 7,711 | +0.0025 (+0.0009, +0.0041) | 0.540 |
+| 2022 | 7,195 | +0.0038 (+0.0022, +0.0054) | 0.557 |
+| 2023 | 7,320 | +0.0036 (+0.0018, +0.0056) | 0.550 |
+| 2024 | 6,835 | +0.0016 (-0.0002, +0.0034) | 0.538 |
+| 2025 | 7,143 | +0.0032 (+0.0016, +0.0048) | 0.547 |
+| All | 36,204 | +0.0029 (+0.0021, +0.0038) | 0.547 |
+
+- **It beats the flat rate in every season,** though 2024's interval reaches zero.
+- **The chances are trustworthy:** across deciles, predicted 54%-67% against
+  55%-69% actual (calibration slope 1.06). Pitchers with no earlier history are
+  calibrated too.
+
+**The final fit** uses all 61,828 3-0 pitches from 2017-2025 and is saved to
+`output/zone_model_final.rds`. For any matchup:
+
+```r
+model <- readRDS("projects/3-0-count-decisions/output/zone_model_final.rds")
+zone_chance(model, data.frame(pitcher = "669923", batter = "592450", season = 2025,
+                              bases_pre = "_2_", inning = 7))
+```
+
+`pitcher` and `batter` are MLB IDs (`player_ids()` maps them to names). The
+season's characteristics come from the three seasons before it. The interval is
+the model's uncertainty (refits on resampled pitchers), not the spread of one
+pitch.
+
+**2025 table** (`zone_chances_2025.parquet`): every pitcher against every batter
+with at least 100 plate appearances in 2025, **bases empty, nobody out, first
+inning, pitcher at home**. That situation draws more strikes than average, so the
+middle of the table is 67%, not the 63% of all 2025 3-0 pitches. The chance
+runs from 64% to 70% over the middle 80% of matchups, with intervals about 3
+points wide.
+
 ## Next
 
-Stage A (the zone model) still to do before it can feed the policies:
-
-- **The final fit** and the chance a pitch is in the zone for any batter, pitcher
-  and situation at 3-0, with uncertainty.
+The zone model is done. Still open is what a swing at a 3-0 strike is worth.
 
 The wider plan replaces the "same pitches" comparison with a model of where
 pitchers throw:
 
-- **Stage A, shared:** `p = P(pitch is in the zone | batter, pitcher, game
-  situation)`. Step 7 found that fitting on every count and reading off 3-0 is
-  no better than fitting on 3-0 pitches only, so the simpler 3-0 model will do.
+- **Stage A, shared (done):** `p = P(pitch is in the zone | batter, pitcher,
+  game situation)`, step 11's model.
 - **Auto-take:** the value of taking is `p * value_if_strike + (1 - p) *
   value_if_ball` (umpires assumed to call the zone, as automated ball-strike
   calling will).

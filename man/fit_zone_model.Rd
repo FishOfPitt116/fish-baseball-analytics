@@ -17,7 +17,8 @@ fit_zone_model(
   nrounds = 500,
   deviation_3_0 = FALSE,
   alpha = 0.5,
-  count_interactions = c("none", "3-0", "balls_strikes")
+  count_interactions = c("none", "3-0", "balls_strikes"),
+  season_folds = FALSE
 )
 }
 \arguments{
@@ -51,6 +52,9 @@ characteristics and handedness change with the count (\code{"glmnet"} and
 \code{"logistic"} only, with \code{"count"} among the \code{groups}): \code{"3-0"} adds a
 separate effect at 3-0, \code{"balls_strikes"} an effect per ball and per
 strike. The default, \code{"none"}, gives one effect for every count.}
+
+\item{season_folds}{Without \code{valid}, choose the \code{"glmnet"} penalty by leaving
+one season out at a time instead of by random folds.}
 }
 \value{
 A fitted model for \code{\link[=predict_zone]{predict_zone()}}.
