@@ -25,6 +25,7 @@ fitting the zone models).
 | `06_player_characteristics.R` | `all_pitches/` | `pitcher_characteristics.parquet`, `batter_characteristics.parquet` |
 | `07_zone_model_comparison.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_model_scores.csv`, `zone_model_test_predictions.parquet`, `zone_model_scores.png` |
 | `08_count_interaction_test.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `count_interaction_scores.csv`, `count_interaction_differences.csv` |
+| `09_compact_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_test_predictions.parquet` | `compact_model_order.csv`, `compact_model_sizes.csv`, `compact_model_scores.csv`, `compact_model_effects.csv` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -376,13 +377,32 @@ the 2024-2025 test pitches.
   stops early, so its every-count penalized regression reads +0.0003 rather than
   +0.0007. Its conclusions don't change.
 
+## A small model (step 9)
+
+A plain logistic regression on 3-0 pitches: the batter's contact quality plus a
+few pitcher traits, added one at a time in the order that best predicts left-out
+training seasons. Three, five and seven inputs score about the same on 2023;
+three scored best.
+
+| Input (one standard deviation more) | Zone chance, others held equal | On its own |
+|---|---|---|
+| Pitcher's walk rate (1.7 points) | -1.6 points (-2.2, -1.1) | -2.2 |
+| Pitcher's zone rate with three balls (2.8 points) | +1.0 points (+0.4, +1.5) | +1.9 |
+| Batter's contact quality (.030 of expected wOBA) | -0.9 points (-1.3, -0.4) | -0.9 |
+
+- **On the test pitches** it gains +0.0015 (+0.0007, +0.0024) over the overall
+  3-0 rate (AUC 0.533, calibration slope 1.05).
+- **It gives up some accuracy.** The full 3-0 penalized regression is better by
+  0.0009 (0.0000 to 0.0019), so three inputs keep about 60% of its gain.
+- **The chances are narrow:** 58% to 65% from the 10th to the 90th percentile.
+- The directions make sense: pitchers who walk more hitters miss more, pitchers
+  who find the zone with three balls keep doing it, and hitters who make better
+  contact see fewer strikes. These are associations, not causes.
+
 ## Next
 
 Stage A (the zone model) still to do before it can feed the policies:
 
-- **A compact model:** a handful of pitcher traits plus the batter's contact
-  quality, with the number of inputs chosen on validation, and its coefficients
-  (direction and size of each trait).
 - **Importance:** permutation importance by group on the held-out 3-0 pitches,
   with intervals.
 - **The final fit** and the chance a pitch is in the zone for any batter, pitcher
