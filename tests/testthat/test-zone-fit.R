@@ -292,3 +292,29 @@ test_that("count interactions are only for the regressions, with the count as an
   expect_error(fit_zone_model(train, "xgboost", zone_groups, count_interactions = "3-0"), "glmnet or logistic")
   expect_error(fit_zone_model(train, "logistic", c("pitcher", "hand"), count_interactions = "3-0"), "count")
 })
+
+# Reading the pitch files doesn't keep a row order, and boosted trees sample
+# rows, so the order must not change the model.
+test_that("fit_zone_model gives the same model whatever order the pitches arrive in", {
+  train <- fit_toy(3000, 1)
+  train$game_pk <- rep(1:100, each = 30)
+  train$at_bat_number <- rep(rep(1:10, each = 3), 100)
+  train$pitch_number <- rep(1:3, 1000)
+  test <- fit_toy(200, 2)
+  shuffled <- train[sample(nrow(train)), ]
+  predictions <- lapply(list(train, shuffled), function(d) {
+    set.seed(7)
+    predict_zone(fit_zone_model(d, "xgboost", zone_groups, nthreads = 2, nrounds = 20), test)
+  })
+  expect_identical(predictions[[1]], predictions[[2]])
+})
+
+test_that("predict_zone uses the trees up to the best round and no further", {
+  train <- fit_toy(3000, 1)
+  valid <- fit_toy(1000, 2)
+  set.seed(7)
+  fit <- fit_zone_model(train, "xgboost", zone_groups, valid = valid, nthreads = 2, params = list(eta = 0.3))
+  logged <- attributes(fit$booster)$evaluation_log$valid_logloss
+  expect_lt(fit$best_round, length(logged))
+  expect_equal(log_loss(valid$in_strike_zone, predict_zone(fit, valid)), min(logged), tolerance = 1e-6)
+})

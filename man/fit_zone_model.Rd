@@ -76,6 +76,10 @@ pitcher and batter gets a penalized 0/1 column. The penalty is chosen on
 identity aren't used.
 }
 
+Pitches with \code{game_pk}, \code{at_bat_number} and \code{pitch_number} are put in game
+order first, so the same pitches and seed give the same model however the
+rows arrived.
+
 Pitchers and batters with fewer than \code{min_pitches} training pitches share an
 "other" level, which is also what players the model has never seen get.
 }

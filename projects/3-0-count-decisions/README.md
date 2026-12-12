@@ -299,16 +299,17 @@ below is fit on the same pitches and scored on 3-0 pitches it hasn't seen.
 
 | Model | Trained on | Inputs | Gain | AUC | Calibration slope |
 |---|---|---|---|---|---|
-| xgboost | every count | characteristics + identity | +0.0029 (+0.0017, +0.0042) | 0.544 | 1.05 |
-| xgboost | 3-0 only | characteristics + identity | +0.0028 (+0.0017, +0.0038) | 0.542 | 1.13 |
-| xgboost | every count | characteristics | +0.0025 (+0.0015, +0.0036) | 0.543 | 1.12 |
+| xgboost | every count | characteristics + identity | +0.0032 (+0.0019, +0.0045) | 0.545 | 1.06 |
+| xgboost | every count | characteristics | +0.0025 (+0.0014, +0.0036) | 0.543 | 1.14 |
 | Penalized regression | 3-0 only | characteristics | +0.0025 (+0.0012, +0.0037) | 0.542 | 0.92 |
-| xgboost | 3-0 only | characteristics | +0.0022 (+0.0009, +0.0035) | 0.542 | 0.86 |
+| Penalized regression | 3-0 only | characteristics + identity | +0.0024 (+0.0010, +0.0037) | 0.539 | 0.78 |
+| xgboost | 3-0 only | characteristics + identity | +0.0024 (+0.0012, +0.0036) | 0.539 | 0.91 |
+| xgboost | 3-0 only | characteristics | +0.0022 (+0.0013, +0.0030) | 0.541 | 1.23 |
 | Empirical Bayes | 3-0 only | characteristics | +0.0022 (+0.0008, +0.0036) | 0.540 | 0.79 |
-| Logistic, top 10 inputs | 3-0 only | characteristics | +0.0017 (+0.0008, +0.0026) | 0.536 | 1.13 |
+| Logistic, top 10 inputs | 3-0 only | characteristics | +0.0016 (+0.0007, +0.0024) | 0.534 | 1.09 |
 | Empirical Bayes | every count | characteristics | +0.0007 (-0.0000, +0.0016) | 0.516 | 0.62 |
 | Penalized regression | every count | characteristics | +0.0003 (-0.0005, +0.0011) | 0.516 | 0.63 |
-| Logistic, top 10 inputs | every count | characteristics | +0.0006 (-0.0002, +0.0013) | 0.514 | 0.58 |
+| Logistic, top 10 inputs | every count | characteristics | +0.0005 (-0.0002, +0.0013) | 0.513 | 0.56 |
 | Empirical Bayes | every count | characteristics + identity | -0.0027 (-0.0043, -0.0010) | 0.506 | 0.11 |
 | Empirical Bayes + 3-0 effect | every count | characteristics + identity | -0.0034 (-0.0055, -0.0015) | 0.515 | 0.21 |
 | Count only | every count | the count | +0.0000 | 0.500 | |
@@ -317,38 +318,36 @@ below is fit on the same pitches and scored on 3-0 pitches it hasn't seen.
 
 - **A weak but real signal.** The best models gain about 0.0025 log loss (0.4%)
   with an AUC of 0.54; the intervals exclude zero. Across deciles of the
-  winner's prediction, the chance runs from about 55% to 67%, against 61.5%
-  overall. Where the pitch goes is mostly unpredictable from what is known
+  validation winner's prediction, the chance runs from about 54% to 69%, against
+  61.5% overall. Where the pitch goes is mostly unpredictable from what is known
   before it is thrown.
-- **The top models are tied.** Seven candidates are within about 0.0007 of each
-  other, inside their intervals. Which one is best on validation is noise (it
-  changed between runs).
+- **The top models are tied.** Seven candidates are within 0.001 of each other,
+  inside their intervals. The best on validation (penalized regression, 3-0
+  only, with identity) is not the best on test (xgboost, every count, with
+  identity), so picking a single winner means little.
 - **Pooling every count doesn't help.** xgboost does as well either way, and
   the linear models do much worse on every count (about +0.0005 vs. +0.0022).
   Their calibration slopes are 0.56-0.63, so the traits' effects are weaker at
-  3-0 than in other counts and one shared effect per trait is too strong. The
-  count is in those models only as a level shift (no count-by-trait
-  interactions), so this doesn't show other counts carry no information. The
-  characteristics are also measured on all of a player's pitches, so other
-  counts feed in that way.
-- **Player identity doesn't help.** No gain on 3-0 only, and it hurts the
-  every-count mixed models. Identity effects learned on 2017-2022 are stale by
-  2024-2025.
+  3-0 than in other counts and one shared effect per trait is too strong. Step 8
+  tests this with effects that vary by count.
+- **Player identity adds little or nothing.** It leaves the 3-0 only models
+  about where they were and hurts the every-count mixed models. It only raises
+  one of them, the every-count xgboost.
 - **Inputs the trees rely on most** (by gain, training seasons only; the ranking,
   not an effect size). Every count: the pitcher's zone rate when ahead, zone
   rate, walk rate, first-pitch zone rate and zone rate in hitter's counts,
-  the batter's contact quality, throwing hand, outs, runner on second.
-  3-0 only: the pitcher's walk rate, zone rate with three balls, share thrown
-  over the middle, zone rate when ahead, first-pitch zone rate, velocity, and
-  the batter's contact quality, zone height, chase rate and walk rate. Pitcher
-  command and the batter's contact quality lead in both; the situation inputs are
-  minor.
+  the batter's contact quality and chase rate, throwing hand, outs, runner on
+  second. 3-0 only: the pitcher's walk rate, zone rate with three balls, share
+  thrown over the middle, velocity and strikeout rate, and the batter's walk
+  rate, zone contact rate, chase rate, zone swing rate and contact quality.
+  This ranking scores one column at a time, so it can understate an input spread
+  over several columns, such as the situation.
 
 Caveats: intervals resample batters, not pitchers. The validation scores are a
-little flattering, since validation chose early stopping and penalties; the test
-scores are clean. xgboost isn't exactly repeatable (multithreading): rerunning
-moved test gains by up to 0.0004, including the short lists and so the top-10
-models, which is well inside the intervals.
+little flattering, since validation chose early stopping and penalties. The test
+seasons have been looked at by later steps too. The same pitches and seed give
+the same models (the fit sorts the pitches, since reading them keeps no order);
+a different seed can move an xgboost gain by around 0.001.
 
 ## Do other counts help, with effects that change by count? (step 8)
 

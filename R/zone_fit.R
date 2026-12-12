@@ -214,6 +214,14 @@ id_sparse <- function(data, known) {
   )
 }
 
+# Pitches in game order, when they carry the columns that identify them. Arrow
+# returns rows in no fixed order, and the trees sample rows by position.
+pitch_order <- function(data) {
+  keys <- c("game_pk", "at_bat_number", "pitch_number")
+  if (!all(keys %in% names(data))) return(data)
+  data[order(data$game_pk, data$at_bat_number, data$pitch_number), ]
+}
+
 #' Fit a zone model
 #'
 #' Fits one of four kinds of model to the chance a pitch is in the strike
@@ -232,6 +240,10 @@ id_sparse <- function(data, known) {
 #'   `valid` if given, otherwise by cross-validation.
 #' - `"logistic"`: a plain logistic regression on the inputs. Pitcher and batter
 #'   identity aren't used.
+#'
+#' Pitches with `game_pk`, `at_bat_number` and `pitch_number` are put in game
+#' order first, so the same pitches and seed give the same model however the
+#' rows arrived.
 #'
 #' Pitchers and batters with fewer than `min_pitches` training pitches share an
 #' "other" level, which is also what players the model has never seen get.
@@ -266,7 +278,7 @@ fit_zone_model <- function(train, model = c("xgboost", "bam", "glmnet", "logisti
     if (!model %in% c("glmnet", "logistic")) stop("count_interactions needs a glmnet or logistic model.", call. = FALSE)
     if (!"count" %in% groups) stop("count_interactions needs the count among the input groups.", call. = FALSE)
   }
-  train <- train[!is.na(train$in_strike_zone), ]
+  train <- pitch_order(train[!is.na(train$in_strike_zone), ])
   y <- as.numeric(train$in_strike_zone)
 
   f <- zone_features(train, groups)
@@ -378,7 +390,7 @@ predict_zone <- function(fit, newdata, count = NULL) {
   }
   x <- zone_x(fit, newdata)
   if (fit$model == "xgboost") {
-    return(as.numeric(stats::predict(fit$booster, xgboost::xgb.DMatrix(x), iterationrange = c(1L, fit$best_round + 1L))))
+    return(as.numeric(stats::predict(fit$booster, xgboost::xgb.DMatrix(x), iterationrange = c(1L, fit$best_round))))
   }
   if (fit$model == "bam") {
     df <- bam_frame(x, newdata, fit$known)
