@@ -10,6 +10,7 @@ Rscript -e 'devtools::test()'                              # offline tests, ~10s
 FISHBALL_ONLINE_TESTS=true Rscript -e 'devtools::test()'   # also downloads real 2023 Retrosheet data
 Rscript -e 'devtools::document()'                          # regenerate man/ and NAMESPACE after changing roxygen comments
 Rscript projects/<name>/run_all.R                          # run every step of a project, in order
+Rscript projects/<name>/run_all.R 5                        # step 5 onward, reusing earlier output
 Rscript projects/<name>/02_<step>.R                        # run one step (the steps before it must have run)
 ```
 
@@ -71,7 +72,10 @@ projects/<short-name>/
 1. Read its README first.
 2. Add the next numbered step, reading earlier steps' output rather than
    repeating their work.
-3. Run `run_all.R` from scratch to confirm every step still works in order.
+3. Rebuild only what changed: `run_all.R <step>`, giving the earliest step you
+   added or changed, reuses the earlier steps' output. For a change in `R/`, start
+   at the earliest step that uses it. Run every step only if earlier output is
+   missing or out of date (for example, new data).
 4. Update the README's step table and findings.
 
 ## Data loaders
