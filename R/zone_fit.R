@@ -266,12 +266,14 @@ pitch_order <- function(data) {
 #'   `"logistic"` only, with `"count"` among the `groups`): `"3-0"` adds a
 #'   separate effect at 3-0, `"balls_strikes"` an effect per ball and per
 #'   strike. The default, `"none"`, gives one effect for every count.
+#' @param season_folds Without `valid`, choose the `"glmnet"` penalty by leaving
+#'   one season out at a time instead of by random folds.
 #' @return A fitted model for [predict_zone()].
 #' @export
 fit_zone_model <- function(train, model = c("xgboost", "bam", "glmnet", "logistic"), groups = zone_feature_groups,
                            id = FALSE, keep = NULL, valid = NULL, min_pitches = 200, nthreads = 4,
                            params = list(), nrounds = 500, deviation_3_0 = FALSE, alpha = 0.5,
-                           count_interactions = c("none", "3-0", "balls_strikes")) {
+                           count_interactions = c("none", "3-0", "balls_strikes"), season_folds = FALSE) {
   model <- match.arg(model)
   count_interactions <- match.arg(count_interactions)
   if (count_interactions != "none") {
@@ -353,7 +355,8 @@ fit_zone_model <- function(train, model = c("xgboost", "bam", "glmnet", "logisti
     xs <- Matrix::Matrix(x, sparse = TRUE)
     if (id) xs <- Matrix::cbind2(xs, id_sparse(train, known))
     if (is.null(valid)) {
-      cv <- glmnet::cv.glmnet(xs, y, family = "binomial", alpha = alpha, nfolds = 3, standardize = FALSE)
+      folds <- if (season_folds) list(foldid = as.integer(factor(train$season))) else list(nfolds = 3)
+      cv <- do.call(glmnet::cv.glmnet, c(list(xs, y, family = "binomial", alpha = alpha, standardize = FALSE), folds))
       fit$glmnet <- cv$glmnet.fit
       fit$lambda <- cv$lambda.min
     } else {
