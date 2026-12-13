@@ -13,7 +13,9 @@ register. Retrosheet play-by-play is used only to check the Statcast results
 
 Run everything: `Rscript projects/3-0-count-decisions/run_all.R` (about 17
 minutes; most of it is adding game state to every pitch of ten seasons and
-fitting the zone models).
+fitting the zone models). After a change, rebuild from the first step you added
+or changed, reusing the earlier output: `Rscript
+projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 
 | Step | Reads | Writes to `output/` |
 |---|---|---|

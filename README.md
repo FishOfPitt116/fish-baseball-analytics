@@ -93,6 +93,7 @@ Generated files go to the project's `output/` folder, which git ignores.
 
 ```sh
 Rscript projects/3-0-count-decisions/run_all.R       # run every step
+Rscript projects/3-0-count-decisions/run_all.R 9     # step 9 onward, reusing earlier output
 Rscript projects/3-0-count-decisions/02_pitch_outcome_charts.R   # or one step
 ```
 
