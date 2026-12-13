@@ -570,8 +570,10 @@ much they help predict 3-0 swings.
   (1.16 million of them, any count). Bases empty, nobody out: out -0.455, foul
   or miss -0.074, single +0.156, extra-base hit +0.397, home run +0.768.
 - **3-0 swings are different.** Of 5,997 at strikes, 5.4% were home runs,
-  against 2.4% to 3.5% in the other six counts (about 1.08 million swings). Only
-  power hitters tend to get to swing, and they're hunting one pitch.
+  against 2.4% to 3.5% in the other six counts (about 1.08 million swings).
+  Who swings explains only a little: the 3-0 swingers had homered on 6.0% of
+  balls in play in earlier seasons, against about 5.0% in other counts. The
+  count itself probably matters too, such as hitters waiting for one pitch.
 - **Batter traits carry over well** from earlier seasons (contact rate 0.80,
   hard hit rate 0.73, expected wOBA 0.67, home run rate 0.59). Pitchers' whiff
   rate does too (0.64), but what they allow on contact barely does (home runs
