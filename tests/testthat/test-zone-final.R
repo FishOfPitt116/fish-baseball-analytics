@@ -58,6 +58,16 @@ test_that("rolling_zone_test predicts each season from the earlier ones only", {
                r$predictions$p[r$predictions$season == 2022])
 })
 
+test_that("rolling_zone_test says which pitch each prediction is for", {
+  t <- with_traits(final_toy())
+  t$data$game_pk <- seq_len(nrow(t$data))
+  t$data$at_bat_number <- 1L
+  t$data$pitch_number <- 4L
+  r <- rolling_zone_test(t$data, 2021, n_boot = 10)
+  expect_equal(r$predictions$game_pk, t$data$game_pk[t$data$season == 2021])
+  expect_true(all(c("at_bat_number", "pitch_number") %in% names(r$predictions)))
+})
+
 test_that("zone_chance gives a chance and an interval for any matchup", {
   t <- with_traits(final_toy())
   model <- zone_final_model(t$data, t$pitchers, t$batters, n_boot = 30, seed = 1)

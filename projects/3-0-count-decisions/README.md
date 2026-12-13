@@ -28,6 +28,7 @@ fitting the zone models).
 | `09_compact_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_test_predictions.parquet` | `compact_model_order.csv`, `compact_model_sizes.csv`, `compact_model_scores.csv`, `compact_model_effects.csv` |
 | `10_zone_importance.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_importance_groups.csv`, `zone_importance_without.csv`, `zone_importance_inputs.csv`, `zone_importance_effects.csv` |
 | `11_final_zone_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, player IDs | `zone_model_final.rds`, `zone_chances_2025.parquet`, `zone_model_rolling_scores.csv`, `zone_model_rolling_calibration.csv` |
+| `12_auto_take.R` | `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_final.rds`, `zone_chances_2025.parquet` | `take_values_2025.parquet`, `take_values_by_state.csv`, `take_check.csv` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -481,9 +482,44 @@ middle of the table is 67%, not the 63% of all 2025 3-0 pitches. The chance
 runs from 64% to 70% over the middle 80% of matchups, with intervals about 3
 points wide.
 
+## What an automatic take is worth (step 12)
+
+`take = p * value_if_strike + (1 - p) * value_if_ball`, in runs gained or lost
+from the 3-0 count. `p` is step 11's chance the pitch is in the zone; a ball is
+a walk (with any run it forces in) and a strike is 3-1. Umpires are assumed to
+call the zone. The two values come from the ten-season run expectancy table,
+since one season has too few plate appearances in the rarer base-out states.
+
+- **Bases empty, nobody out:** a called strike is -0.074 runs and a walk
+  +0.159, so taking breaks even when 68% of pitches are strikes.
+- **2025 matchups in that situation:** -0.004 to +0.011 runs over the middle
+  80%, median +0.004. Taking is close to break-even for almost everyone.
+- **By situation:** most of the 24 states are within 0.04 of zero. Taking loses
+  the most with runners on 2nd and 3rd and nobody out, or 1st and 2nd and two
+  outs (-0.06). It gains the most with the bases loaded and nobody out (+0.25)
+  and a runner on 3rd with nobody out (+0.20), both rare; in the latter the
+  table even has 3-1 worth more than 3-0, which is noise.
+
+**Against the pitches batters really took** (2021-2025, complete innings, each
+season's `p` from a model fit on the seasons before it):
+
+| Pitches taken | Model's `p` | In the zone | Called strike | Predicted runs | Actual runs |
+|---|---|---|---|---|---|
+| 32,405 | 61.2% | 59.6% | 62.9% | +0.0102 | +0.0068 |
+
+- **The predictions are close,** 0.003 runs high, and close state by state.
+- **Umpires call more strikes than the zone holds:** 3.3 points more on these
+  pitches, worth about 0.008 runs. So with human umpires a take is worth less
+  than the zone alone implies; automated calls would remove the gap.
+- **Taken pitches are a selected group.** Batters swing mostly at strikes, so
+  fewer taken pitches are in the zone (59.6%) than the model expects of all
+  3-0 pitches. Under an automatic take every pitch counts, so `p` is the right
+  chance for the policy.
+
 ## Next
 
-The zone model is done. Still open are the value of taking and of swinging.
+The zone model and the value of taking are done. Still open is the value of
+the green light.
 
 The wider plan replaces the "same pitches" comparison with a model of where
 pitchers throw:
@@ -492,7 +528,7 @@ pitchers throw:
   game situation)`, step 11's model.
 - **Auto-take:** the value of taking is `p * value_if_strike + (1 - p) *
   value_if_ball` (umpires assumed to call the zone, as automated ball-strike
-  calling will).
+  calling will). Done in step 12.
 - **Green light:** the batter may swing at a good pitch. Every pitch in the zone
   is assumed swung at, but not every pitch outside it is taken: `p * S +
   (1 - p) * [q * C + (1 - q) * value_if_ball]`. It needs a swing model (Stage B)
