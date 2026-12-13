@@ -29,6 +29,8 @@ fitting the zone models).
 | `10_zone_importance.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_importance_groups.csv`, `zone_importance_without.csv`, `zone_importance_inputs.csv`, `zone_importance_effects.csv` |
 | `11_final_zone_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, player IDs | `zone_model_final.rds`, `zone_chances_2025.parquet`, `zone_model_rolling_scores.csv`, `zone_model_rolling_calibration.csv` |
 | `12_auto_take.R` | `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_final.rds`, `zone_chances_2025.parquet` | `take_values_2025.parquet`, `take_values_by_state.csv`, `take_check.csv` |
+| `13_swing_values.R` | `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `take_values_by_state.csv` | `swing_pitches.parquet`, `swing_values_by_state.csv` |
+| `14_decision.R` | `take_values_by_state.csv`, `take_values_2025.parquet`, `swing_values_by_state.csv`, `swing_pitches.parquet` | `decision_by_state.csv`, `decision_sensitivity.csv`, `decision_2025.parquet` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -516,10 +518,47 @@ season's `p` from a model fit on the seasons before it):
   3-0 pitches. Under an automatic take every pitch counts, so `p` is the right
   chance for the policy.
 
+## Green light against automatic take (steps 13 and 14)
+
+`green light = p * S + (1 - p) * [q * C + (1 - q) * value_if_ball]`. A first
+pass with league averages, from real 3-0 pitches only (complete innings): `S`
+(swinging at a pitch in the zone), `q` (chasing one outside it) and `C` (what
+the chase is worth). Averages are by base-out state, leaning toward the league
+where a state has few swings.
+
+- **A swing at a strike** was worth 0.017 runs more than taking it (5,979
+  swings), all from balls in play: a foul or miss goes to 3-1, like a strike.
+- **A chase** was worth 0.190 runs less than taking the ball (1,070 chases, 4.1%
+  of balls).
+- **League average:** the green light is ahead by 0.0078 runs a 3-0 pitch (95%
+  interval 0.0008 to 0.015). The two break even at a 15% chase rate.
+- **It depends on chasing and on how good the swings stay:**
+
+| Chase rate | All of the gain on strikes | Half | None |
+|---|---|---|---|
+| 0% | +0.0107 | +0.0054 | 0 |
+| 4.1% (observed) | +0.0078 | +0.0024 | -0.0029 |
+| 10% | +0.0036 | -0.0018 | -0.0072 |
+| 20% | -0.0036 | -0.0090 | -0.0143 |
+| 30% | -0.0108 | -0.0161 | -0.0215 |
+
+- **By situation it is mostly unclear.** Only 3 of 24 states have an interval
+  clear of zero, all favoring the green light: bases empty with two outs
+  (+0.012), runner on 3rd with one out (+0.035) and 2nd and 3rd with two outs
+  (+0.058). With 24 states, one could be chance.
+- **Bases empty, nobody out** leans toward taking (-0.009, interval -0.021 to
+  +0.004), so every 2025 matchup in that situation does too. With league-average
+  swings, matchups differ only through `p`.
+
+**Read with care:** these are swings batters chose to make, usually at pitches
+they liked. A green light for everyone would likely gain less on strikes and
+chase more, and either one shrinks or reverses the edge.
+
 ## Next
 
-The zone model and the value of taking are done. Still open is the value of
-the green light.
+A first answer exists, with league-average swings (steps 13 and 14). Still open
+are `S`, `q` and `C` by batter and pitcher, and better estimates of how a
+green-lit batter would swing.
 
 The wider plan replaces the "same pitches" comparison with a model of where
 pitchers throw:
