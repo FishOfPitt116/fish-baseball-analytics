@@ -33,6 +33,8 @@ projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 | `12_auto_take.R` | `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_final.rds`, `zone_chances_2025.parquet` | `take_values_2025.parquet`, `take_values_by_state.csv`, `take_check.csv` |
 | `13_swing_values.R` | `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `take_values_by_state.csv` | `swing_pitches.parquet`, `swing_values_by_state.csv` |
 | `14_decision.R` | `take_values_by_state.csv`, `take_values_2025.parquet`, `swing_values_by_state.csv`, `swing_pitches.parquet` | `decision_by_state.csv`, `decision_sensitivity.csv`, `decision_2025.parquet` |
+| `15_swing_dataset.R` | Statcast pitches (every pitch), `re_count_matrix_2016_2025.parquet` | `swing_data.parquet`, `swing_result_values.csv` |
+| `16_swing_traits.R` | `all_pitches/` | `batter_swing_traits.parquet`, `pitcher_swing_traits.parquet` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -555,6 +557,27 @@ where a state has few swings.
 **Read with care:** these are swings batters chose to make, usually at pitches
 they liked. A green light for everyone would likely gain less on strikes and
 chase more, and either one shrinks or reverses the edge.
+
+## Data for the swing model (steps 15 and 16)
+
+The next pass makes `S` depend on who is hitting and pitching. 3-0 swings are
+few, so swings at strikes from other counts are kept too, to be weighted by how
+much they help predict 3-0 swings.
+
+- **Only the result carries over** (foul or miss, out, single, extra-base hit,
+  home run), priced on 3-0: a foul or miss goes to 3-1; a ball in play is worth
+  what balls in play of that kind produced from the same base-out state
+  (1.16 million of them, any count). Bases empty, nobody out: out -0.455, foul
+  or miss -0.074, single +0.156, extra-base hit +0.397, home run +0.768.
+- **3-0 swings are different.** Of 5,997 at strikes, 5.4% were home runs,
+  against 2.4% to 3.5% in the other six counts (about 1.08 million swings).
+  Who swings explains only a little: the 3-0 swingers had homered on 6.0% of
+  balls in play in earlier seasons, against about 5.0% in other counts. The
+  count itself probably matters too, such as hitters waiting for one pitch.
+- **Batter traits carry over well** from earlier seasons (contact rate 0.80,
+  hard hit rate 0.73, expected wOBA 0.67, home run rate 0.59). Pitchers' whiff
+  rate does too (0.64), but what they allow on contact barely does (home runs
+  0.19, expected wOBA 0.18).
 
 ## Next
 

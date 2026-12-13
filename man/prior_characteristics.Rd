@@ -8,7 +8,8 @@ prior_characteristics(
   stats,
   role = c("pitcher", "batter"),
   window = 3,
-  k = 100
+  k = 100,
+  traits = NULL
 )
 }
 \arguments{
@@ -20,6 +21,9 @@ prior_characteristics(
 
 \item{k}{How many pitches' worth of weight the league average gets, \code{0} for
 no shrinkage.}
+
+\item{traits}{The traits given to \code{\link[=player_season_stats]{player_season_stats()}}, if not the zone
+model's.}
 }
 \value{
 A tibble with one row per player and season: the player's ID,
