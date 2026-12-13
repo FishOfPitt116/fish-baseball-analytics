@@ -483,7 +483,7 @@ points wide.
 
 ## Next
 
-The zone model is done. Still open is what a swing at a 3-0 strike is worth.
+The zone model is done. Still open are the value of taking and of swinging.
 
 The wider plan replaces the "same pitches" comparison with a model of where
 pitchers throw:
@@ -493,8 +493,16 @@ pitchers throw:
 - **Auto-take:** the value of taking is `p * value_if_strike + (1 - p) *
   value_if_ball` (umpires assumed to call the zone, as automated ball-strike
   calling will).
-- **Green light:** swing at strikes, take balls: `p * S + (1 - p) *
-  value_if_ball`, where `S` is the value of swinging at a 3-0 strike, from a
-  swing model by batter, pitcher and situation.
+- **Green light:** the batter may swing at a good pitch. Every pitch in the zone
+  is assumed swung at, but not every pitch outside it is taken: `p * S +
+  (1 - p) * [q * C + (1 - q) * value_if_ball]`. It needs a swing model (Stage B)
+  for three things, by batter, pitcher and situation:
+  - `S`: the value of swinging at a pitch in the zone.
+  - `q`: the chance a green-lit batter swings at a pitch outside the zone.
+  - `C`: the value of that chase.
+- **The difference** is `p * (S - value_if_strike) + (1 - p) * q *
+  (C - value_if_ball)`. With chasing (`q` above 0), `p` can change which choice
+  is better, not only by how much.
 - **Limits to keep in mind:** pitchers may change where they throw if hitters
-  swing more, and a green-light hitter would sometimes chase balls.
+  swing more. Batters take most 3-0 pitches on purpose, so how often a
+  green-lit batter would chase has to be estimated from other counts.
