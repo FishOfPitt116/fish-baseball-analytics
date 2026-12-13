@@ -35,6 +35,9 @@ projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 | `14_decision.R` | `take_values_by_state.csv`, `take_values_2025.parquet`, `swing_values_by_state.csv`, `swing_pitches.parquet` | `decision_by_state.csv`, `decision_sensitivity.csv`, `decision_2025.parquet` |
 | `15_swing_dataset.R` | Statcast pitches (every pitch), `re_count_matrix_2016_2025.parquet` | `swing_data.parquet`, `swing_result_values.csv` |
 | `16_swing_traits.R` | `all_pitches/` | `batter_swing_traits.parquet`, `pitcher_swing_traits.parquet` |
+| `17_direct_swing_model.R` | `swing_data.parquet`, `swing_result_values.csv`, `batter_swing_traits.parquet`, `pitcher_swing_traits.parquet` | `swing_direct_predictions.parquet`, `swing_direct_choices.csv` |
+| `18_outcome_swing_model.R` | as step 17 | `swing_outcome_predictions.parquet`, `swing_outcome_choices.csv` |
+| `19_swing_model_choice.R` | as step 17, and steps 17 and 18's files | `swing_model_scores.csv`, `swing_result_scores.csv`, `swing_model_final.rds` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -578,6 +581,34 @@ much they help predict 3-0 swings.
   hard hit rate 0.73, expected wOBA 0.67, home run rate 0.59). Pitchers' whiff
   rate does too (0.64), but what they allow on contact barely does (home runs
   0.19, expected wOBA 0.18).
+
+## Does who's swinging change `S`? (steps 17 to 19)
+
+Two models of the runs a 3-0 swing at a strike gains over a foul or miss: a
+**direct** regression, and an **outcome** model (ball in play or not, then which
+result, priced by base-out state). Each uses batter and pitcher traits, the
+situation and the count, with other counts weighted as much as helps. For each
+season 2021-2025 everything is chosen on earlier seasons; 3,081 3-0 swings are
+scored. Step 18 takes most of an hour.
+
+| Model | Improvement in squared error over the league average |
+|---|---|
+| League result rates, priced by state | +0.0015 (-0.0003, +0.0033) |
+| Direct, 3-0 only | +0.0003 (-0.0000, +0.0006) |
+| Direct, learned weights | +0.0002 (-0.0004, +0.0009) |
+| Outcome, 3-0 only | +0.0015 (-0.0003, +0.0033) |
+| Outcome, learned weights | +0.0010 (-0.0006, +0.0027) |
+
+- **No model is clearly better than the league average,** so `S` stays a
+  league value.
+- **The players add nothing measurable.** The outcome models do no better than
+  league rates priced by state, and their result chances don't either (log loss
+  gain +0.0018, -0.0027 to +0.0064, with learned weights). Predicted home run
+  chance runs only from 5.3% to 5.7% across fifths of swings.
+- **Other counts didn't help:** the learned weights were small or changed from
+  season to season, and never clearly beat 3-0 alone.
+- **This is a limit of the data, not proof hitters are alike.** 3,081 swings,
+  from hitters already selected to swing, can only reveal large differences.
 
 ## Next
 
