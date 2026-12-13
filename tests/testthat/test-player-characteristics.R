@@ -180,3 +180,38 @@ test_that("characteristic_names lists what is measured for each role", {
   prior <- prior_characteristics(player_season_stats(x, "pitcher"), "pitcher")
   expect_true(all(characteristic_names("pitcher") %in% names(prior)))
 })
+
+test_that("swing traits are measured on swings and balls in play", {
+  x <- tibble::tibble(
+    season = 2017, batter = "x", pitcher = "a",
+    description = c("swinging_strike", "foul", "hit_into_play", "hit_into_play", "ball"),
+    events = c(NA, NA, "home_run", "field_out", NA),
+    swing = c(TRUE, TRUE, TRUE, TRUE, FALSE),
+    launch_speed = c(NA, 99, 105, 80, NA),
+    estimated_woba_using_speedangle = c(NA, NA, 1.8, 0.2, 0.7)
+  )
+  for (role in c("batter", "pitcher")) {
+    traits <- swing_characteristics(role)
+    st <- player_season_stats(x, role, traits = traits)
+    expect_equal(st$home_run_rate_sum / st$home_run_rate_n, 0.5)
+    expect_equal(st$hard_hit_rate_sum / st$hard_hit_rate_n, 0.5)  # the foul doesn't count
+    expect_equal(st$contact_quality_sum / st$contact_quality_n, 1)
+  }
+  batter <- player_season_stats(x, "batter", traits = swing_characteristics("batter"))
+  expect_equal(batter$contact_rate_sum / batter$contact_rate_n, 3 / 4)
+  pitcher <- player_season_stats(x, "pitcher", traits = swing_characteristics("pitcher"))
+  expect_equal(pitcher$whiff_rate_sum / pitcher$whiff_rate_n, 1 / 4)
+})
+
+test_that("swing traits also come only from earlier seasons", {
+  x <- tibble::tibble(
+    season = rep(2017:2018, each = 4), batter = "x", pitcher = "a",
+    description = "hit_into_play", events = c(rep("home_run", 4), rep("single", 4)),
+    swing = TRUE, launch_speed = 100, estimated_woba_using_speedangle = 1
+  )
+  traits <- swing_characteristics("batter")
+  st <- player_season_stats(x, "batter", traits = traits)
+  prior <- prior_characteristics(st, "batter", k = 0, traits = traits)
+  expect_equal(prior$season, 2018)
+  expect_equal(prior$home_run_rate, 1)
+})

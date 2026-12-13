@@ -4,7 +4,7 @@
 \alias{player_season_stats}
 \title{Each player's characteristics, season by season}
 \usage{
-player_season_stats(pitches, role = c("pitcher", "batter"))
+player_season_stats(pitches, role = c("pitcher", "batter"), traits = NULL)
 }
 \arguments{
 \item{pitches}{Pitches from the all-pitches dataset (project step 5) with
@@ -14,6 +14,9 @@ player_season_stats(pitches, role = c("pitcher", "batter"))
 \code{estimated_woba_using_speedangle}.}
 
 \item{role}{\code{"pitcher"} or \code{"batter"}.}
+
+\item{traits}{What to measure, by default the zone model's traits; see also
+\code{\link[=swing_characteristics]{swing_characteristics()}}.}
 }
 \value{
 A tibble with one row per player and season: the player's ID,

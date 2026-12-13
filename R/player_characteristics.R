@@ -42,6 +42,34 @@ batter_characteristics <- list(
   strikeout_rate = list(value = rlang::expr(events %in% c("strikeout", "strikeout_double_play")), where = rlang::expr(!is.na(events)))
 )
 
+# Traits for the swing model: how often a swing connects and how hard the ball
+# is hit. Kept apart from the zone model's, so that model doesn't change.
+swing_traits_in_play <- list(
+  contact_quality = list(value = rlang::expr(estimated_woba_using_speedangle), where = rlang::expr(description == "hit_into_play")),
+  home_run_rate = list(value = rlang::expr(events == "home_run"), where = rlang::expr(description == "hit_into_play")),
+  hard_hit_rate = list(value = rlang::expr(launch_speed >= 95), where = rlang::expr(description == "hit_into_play"))
+)
+
+#' The traits measured for the swing model
+#'
+#' Batters: `contact_rate` (swings that didn't miss), `contact_quality`
+#' (expected wOBA of balls in play), `home_run_rate` and `hard_hit_rate` (95 mph
+#' or more) on balls in play. Pitchers: `whiff_rate` and the same three, allowed.
+#'
+#' @param role `"pitcher"` or `"batter"`.
+#' @return A list of traits to give [player_season_stats()] and
+#'   [prior_characteristics()].
+#' @export
+swing_characteristics <- function(role = c("pitcher", "batter")) {
+  role <- match.arg(role)
+  connects <- if (role == "batter") {
+    list(contact_rate = list(value = rlang::expr(!(description %in% statcast_whiffs)), where = rlang::expr(swing)))
+  } else {
+    list(whiff_rate = list(value = rlang::expr(description %in% statcast_whiffs), where = rlang::expr(swing)))
+  }
+  c(connects, swing_traits_in_play)
+}
+
 characteristics_for <- function(role) {
   role <- match.arg(role, c("pitcher", "batter"))
   if (role == "pitcher") pitcher_characteristics else batter_characteristics
@@ -74,12 +102,14 @@ characteristic_names <- function(role = c("pitcher", "batter")) {
 #'   `release_speed`, `zone`, `sz_top`, `sz_bot` and
 #'   `estimated_woba_using_speedangle`.
 #' @param role `"pitcher"` or `"batter"`.
+#' @param traits What to measure, by default the zone model's traits; see also
+#'   [swing_characteristics()].
 #' @return A tibble with one row per player and season: the player's ID,
 #'   `season`, `pitches`, and the `_sum` and `_n` columns.
 #' @export
-player_season_stats <- function(pitches, role = c("pitcher", "batter")) {
+player_season_stats <- function(pitches, role = c("pitcher", "batter"), traits = NULL) {
   role <- match.arg(role)
-  specs <- characteristics_for(role)
+  specs <- if (is.null(traits)) characteristics_for(role) else traits
   aggregates <- list(pitches = rlang::expr(dplyr::n()))
   for (name in names(specs)) {
     value <- specs[[name]]$value
@@ -106,13 +136,15 @@ player_season_stats <- function(pitches, role = c("pitcher", "batter")) {
 #' @param window How many earlier seasons to use.
 #' @param k How many pitches' worth of weight the league average gets, `0` for
 #'   no shrinkage.
+#' @param traits The traits given to [player_season_stats()], if not the zone
+#'   model's.
 #' @return A tibble with one row per player and season: the player's ID,
 #'   `season`, `n_prior` (pitches in the earlier seasons), `has_history`, and
 #'   one column per characteristic.
 #' @export
-prior_characteristics <- function(stats, role = c("pitcher", "batter"), window = 3, k = 100) {
+prior_characteristics <- function(stats, role = c("pitcher", "batter"), window = 3, k = 100, traits = NULL) {
   role <- match.arg(role)
-  names_ <- names(characteristics_for(role))
+  names_ <- names(if (is.null(traits)) characteristics_for(role) else traits)
   seasons <- sort(unique(stats$season))
   out <- list()
   for (s in seasons) {
