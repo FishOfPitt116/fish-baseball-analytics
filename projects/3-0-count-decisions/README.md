@@ -380,24 +380,29 @@ the 2024-2025 test pitches.
 ## A small model (step 9)
 
 A plain logistic regression on 3-0 pitches: the batter's contact quality plus a
-few pitcher traits, added one at a time in the order that best predicts left-out
-training seasons. Three, five and seven inputs score about the same on 2023;
-three scored best.
+few pitcher traits and parts of the situation, added one at a time in the order
+that best predicts left-out training seasons. Seven inputs scored best on 2023
+(five was within 0.0002).
 
 | Input (one standard deviation more) | Zone chance, others held equal | On its own |
 |---|---|---|
-| Pitcher's walk rate (1.7 points) | -1.6 points (-2.2, -1.1) | -2.2 |
-| Pitcher's zone rate with three balls (2.8 points) | +1.0 points (+0.4, +1.5) | +1.9 |
-| Batter's contact quality (.030 of expected wOBA) | -0.9 points (-1.3, -0.4) | -0.9 |
+| Runner on second (yes vs. no is about 2.4 of these) | -1.7 points (-2.1, -1.2) | -2.0 |
+| Pitcher's walk rate (1.7 points) | -1.5 points (-2.1, -0.9) | -2.2 |
+| Inning (2.6 innings later) | -1.4 points (-1.8, -0.9) | -1.6 |
+| Batter's contact quality (.030 of expected wOBA) | -1.0 points (-1.4, -0.5) | -0.9 |
+| Runner on third | -1.0 points (-1.5, -0.5) | -1.4 |
+| Pitcher's zone rate with three balls (2.8 points) | +0.9 points (+0.3, +1.4) | +1.9 |
+| Outs (0.8 more) | -0.7 points (-1.2, -0.2) | -1.1 |
 
-- **On the test pitches** it gains +0.0015 (+0.0007, +0.0024) over the overall
-  3-0 rate (AUC 0.533, calibration slope 1.05).
-- **It gives up some accuracy.** The full 3-0 penalized regression is better by
-  0.0009 (0.0000 to 0.0019), so three inputs keep about 60% of its gain.
-- **The chances are narrow:** 58% to 65% from the 10th to the 90th percentile.
-- The directions make sense: pitchers who walk more hitters miss more, pitchers
-  who find the zone with three balls keep doing it, and hitters who make better
-  contact see fewer strikes. These are associations, not causes.
+- **On the test pitches** it gains +0.0022 (+0.0010, +0.0034) over the overall
+  3-0 rate (AUC 0.541, calibration slope 0.86).
+- **It keeps nearly all of the full model's accuracy:** the difference is 0.0003
+  (-0.0004 to +0.0007 either way).
+- **The chances are narrow:** 56% to 66% from the 10th to the 90th percentile.
+- An earlier three-input version left the situation out and kept only about 60%
+  of the full model's gain. The situation was added after step 10, which had
+  looked at the test seasons, so their score here is a little less independent.
+- These are associations, not causes.
 
 ## What the zone model relies on (step 10)
 
