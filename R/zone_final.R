@@ -25,16 +25,18 @@ fit_final_form <- function(train) {
 #' @return A list: `scores` (one row per season and one for `"all"`, with the
 #'   log loss gain over the earlier seasons' zone rate) and `predictions` (each
 #'   scored pitch with `season`, `batter`, `p`, `in_strike_zone` and
-#'   `pitcher_history`).
+#'   `pitcher_history`, plus `game_pk`, `at_bat_number` and `pitch_number` when
+#'   `data` has them).
 #' @export
 rolling_zone_test <- function(data, test_seasons, n_boot = 1000, seed = NULL) {
   data <- data[!is.na(data$in_strike_zone), ]
+  keys <- intersect(c("game_pk", "at_bat_number", "pitch_number"), names(data))
   results <- lapply(test_seasons, function(s) {
     train <- data[data$season < s, ]
     test <- data[data$season == s, ]
     p <- predict_zone(fit_final_form(train), test)
     tibble::tibble(
-      season = test$season, batter = test$batter, in_strike_zone = test$in_strike_zone, p = p,
+      test[keys], season = test$season, batter = test$batter, in_strike_zone = test$in_strike_zone, p = p,
       pitcher_history = test$p_has_history,
       rate = mean(train$in_strike_zone), train_pitches = nrow(train)
     )
@@ -54,7 +56,7 @@ rolling_zone_test <- function(data, test_seasons, n_boot = 1000, seed = NULL) {
   all <- dplyr::bind_rows(results)
   list(
     scores = dplyr::bind_rows(scores, score(all, "all", NA_integer_)),
-    predictions = all[c("season", "batter", "in_strike_zone", "p", "pitcher_history")]
+    predictions = all[c(keys, "season", "batter", "in_strike_zone", "p", "pitcher_history")]
   )
 }
 

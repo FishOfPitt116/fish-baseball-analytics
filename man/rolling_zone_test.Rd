@@ -17,7 +17,8 @@ rolling_zone_test(data, test_seasons, n_boot = 1000, seed = NULL)
 A list: \code{scores} (one row per season and one for \code{"all"}, with the
 log loss gain over the earlier seasons' zone rate) and \code{predictions} (each
 scored pitch with \code{season}, \code{batter}, \code{p}, \code{in_strike_zone} and
-\code{pitcher_history}).
+\code{pitcher_history}, plus \code{game_pk}, \code{at_bat_number} and \code{pitch_number} when
+\code{data} has them).
 }
 \description{
 For each test season, fits the final form of the model (a penalized
