@@ -132,7 +132,8 @@ characteristics_of <- function(chars, role, who, players, seasons) {
 #'   out, tied in the first, first time through, pitcher at home. Optional
 #'   `stand` and `p_throws` override the players' usual sides (right-handed if
 #'   unknown).
-#' @param level Coverage of the interval.
+#' @param level Coverage of the interval, or `NULL` to skip it (much faster for
+#'   large tables).
 #' @return `matchups` with `p`, `low`, `high` (uncertainty about the model's
 #'   chance, not about one pitch), `pitcher_history` and `batter_history`.
 #' @export
@@ -155,15 +156,17 @@ zone_chance <- function(model, matchups, level = 0.95) {
     characteristics_of(model$pitcher_chars, "pitcher", "p", data$pitcher, data$season),
     characteristics_of(model$batter_chars, "batter", "b", data$batter, data$season)
   )
-  eta <- cbind(1, zone_x(model$fit, data)) %*% model$boot
-  alpha <- (1 - level) / 2
-  interval <- apply(stats::plogis(eta), 1, stats::quantile, probs = c(alpha, 1 - alpha), names = FALSE)
   p <- predict_zone(model$fit, data)
   out <- tibble::as_tibble(matchups)
   out$p <- p
-  # The resamples' middle can sit just off the full fit; keep the estimate inside.
-  out$low <- pmin(interval[1, ], p)
-  out$high <- pmax(interval[2, ], p)
+  if (!is.null(level)) {
+    eta <- cbind(1, zone_x(model$fit, data)) %*% model$boot
+    alpha <- (1 - level) / 2
+    interval <- apply(stats::plogis(eta), 1, stats::quantile, probs = c(alpha, 1 - alpha), names = FALSE)
+    # The resamples' middle can sit just off the full fit; keep the estimate inside.
+    out$low <- pmin(interval[1, ], p)
+    out$high <- pmax(interval[2, ], p)
+  }
   out$pitcher_history <- data$p_has_history
   out$batter_history <- data$b_has_history
   out

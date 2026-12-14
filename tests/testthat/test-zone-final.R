@@ -85,6 +85,15 @@ test_that("zone_chance gives a chance and an interval for any matchup", {
   expect_equal(set$p, out$p[1])
 })
 
+test_that("zone_chance can skip the intervals for large tables", {
+  t <- with_traits(final_toy())
+  model <- zone_final_model(t$data, t$pitchers, t$batters, n_boot = 5, seed = 1)
+  matchups <- tibble::tibble(pitcher = "p1", batter = c("b1", "b2"), season = 2023L)
+  quick <- zone_chance(model, matchups, level = NULL)
+  expect_equal(quick$p, zone_chance(model, matchups)$p)
+  expect_false(any(c("low", "high") %in% names(quick)))
+})
+
 test_that("zone_chance matches predict_zone on a real pitch", {
   t <- with_traits(final_toy())
   model <- zone_final_model(t$data, t$pitchers, t$batters, n_boot = 5, seed = 1)
