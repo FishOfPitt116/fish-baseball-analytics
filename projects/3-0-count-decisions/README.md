@@ -686,8 +686,10 @@ today (median 4%), as on 2-0 (21%) or as on 3-1 (27%).
 - **Bases empty, nobody out** (the most common spot) is a take even with no
   chasing: a swing at a strike is worth 0.020 runs less than taking it (-0.027
   to -0.013). So every 2025 matchup in that spot is a take.
-- **Batters change the call in only a few states** (bases empty or runner on 1st
-  with one out, 1st and 3rd with one out, 2nd and 3rd with nobody out, loaded).
+- **The batter rarely changes the call.** Chasing as on 2-0, batters disagree
+  only with 1st and 3rd and one out, 2nd and 3rd and nobody out, and (barely)
+  2nd and one out. The assumed chase rate changes it in more states: bases
+  empty or a runner on 1st with one out, and loaded with two outs.
 
 **Runs per 3-0 pitch against always taking, league average:**
 
