@@ -40,6 +40,7 @@ projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 | `19_swing_model_choice.R` | as step 17, and steps 17 and 18's files | `swing_model_scores.csv`, `swing_result_scores.csv`, `swing_model_final.rds` |
 | `20_chase_rate.R` | `all_pitches/` | `batter_chase_rates.parquet`, `chase_rate_scores.csv` |
 | `21_chase_model.R` | `all_pitches/`, `batter_characteristics.parquet`, `pitcher_characteristics.parquet`, `batter_chase_rates.parquet` | `chase_model_scores.csv`, `chase_model_final.rds`, `batter_chase_estimates.parquet` and `.csv` |
+| `22_green_light.R` | steps 5, 11-13, 15, 20 and 21's files | `green_light_states.csv`, `decision_by_batter_state.parquet`, `decision_by_batter.csv`, `decision_summary_by_state.csv`, `decision_checks.csv`, `decision_matchups_2025.parquet` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -663,30 +664,55 @@ by a model fit on earlier ones.
 - **Few would be under 15%,** step 14's league break-even: 56 batters at 2-0
   and 5 at 3-1. Juan Soto is lowest (9%), Salvador Pérez highest (41%), at 2-0.
 
+## The answer: automatic take or green light (step 22)
+
+`difference = p * gain + (1 - p) * q * cost`, for every 2025 batter in all 24
+base-out states. `gain` (swinging at a strike, less taking it) and `cost`
+(chasing, less taking the ball) are the league's 3-0 swing results priced in
+each state. `q` is each batter's chase rate if they chase as they do on 3-0
+today (median 4%), as on 2-0 (21%) or as on 3-1 (27%).
+
+**The situation decides it, much more than the batter.** Chasing as on 2-0:
+
+| Outs | Green light ahead for (nearly) everyone | Automatic take |
+|---|---|---|
+| 0 | 2nd and 3rd | every other state |
+| 1 | 2nd; 3rd; 2nd and 3rd | the rest |
+| 2 | every state but loaded | loaded |
+
+- **Why:** with two outs a walk adds little and an out costs little, so a hit is
+  worth swinging for. With nobody out or a walk that forces runners along, the
+  walk is worth too much.
+- **Bases empty, nobody out** (the most common spot) is a take even with no
+  chasing: a swing at a strike is worth 0.020 runs less than taking it (-0.027
+  to -0.013). So every 2025 matchup in that spot is a take.
+- **Batters change the call in only a few states** (bases empty or runner on 1st
+  with one out, 1st and 3rd with one out, 2nd and 3rd with nobody out, loaded).
+
+**Runs per 3-0 pitch against always taking, league average:**
+
+| Chase rate | Green light every time | Green light only in the states where it's ahead |
+|---|---|---|
+| 0% | +0.0086 | +0.0135 |
+| 4.1% | +0.0053 | +0.0119 |
+| 10% | +0.0006 | +0.0109 |
+| 20% | -0.0074 | +0.0093 |
+| 27% | -0.0130 | +0.0083 |
+
+- **A blanket green light** breaks even at about a 10% chase rate. Chasing as on
+  2-0 or 3-1, it loses.
+- **Picking the situations** stays ahead at any of these chase rates. If swings
+  at strikes are really 0.02 runs worse than observed, it still gains 0.006 (at
+  10% chasing).
+- **The "picked" column flatters a little:** the states are chosen with the same
+  numbers that score them.
+
+**Limits:** these are expected runs, so score and inning don't count, though late
+in a close game they would. Swing results are the league's, from swings batters
+chose to make. Pitchers might throw differently to a lineup that swings on 3-0.
+
 ## Next
 
-A first answer exists, with league-average swings (steps 13 and 14). Still open
-are `S`, `q` and `C` by batter and pitcher, and better estimates of how a
-green-lit batter would swing.
-
-The wider plan replaces the "same pitches" comparison with a model of where
-pitchers throw:
-
-- **Stage A, shared (done):** `p = P(pitch is in the zone | batter, pitcher,
-  game situation)`, step 11's model.
-- **Auto-take:** the value of taking is `p * value_if_strike + (1 - p) *
-  value_if_ball` (umpires assumed to call the zone, as automated ball-strike
-  calling will). Done in step 12.
-- **Green light:** the batter may swing at a good pitch. Every pitch in the zone
-  is assumed swung at, but not every pitch outside it is taken: `p * S +
-  (1 - p) * [q * C + (1 - q) * value_if_ball]`. It needs a swing model (Stage B)
-  for three things, by batter, pitcher and situation:
-  - `S`: the value of swinging at a pitch in the zone.
-  - `q`: the chance a green-lit batter swings at a pitch outside the zone.
-  - `C`: the value of that chase.
-- **The difference** is `p * (S - value_if_strike) + (1 - p) * q *
-  (C - value_if_ball)`. With chasing (`q` above 0), `p` can change which choice
-  is better, not only by how much.
-- **Limits to keep in mind:** pitchers may change where they throw if hitters
-  swing more. Batters take most 3-0 pitches on purpose, so how often a
-  green-lit batter would chase has to be estimated from other counts.
+The question has an answer (step 22). What would sharpen it: win probability in
+place of runs, so score and inning count; some way to learn how much a
+green-lit batter holds back; and more seasons of 3-0 swings.

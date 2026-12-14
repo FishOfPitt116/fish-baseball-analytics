@@ -18,7 +18,8 @@ out, tied in the first, first time through, pitcher at home. Optional
 \code{stand} and \code{p_throws} override the players' usual sides (right-handed if
 unknown).}
 
-\item{level}{Coverage of the interval.}
+\item{level}{Coverage of the interval, or \code{NULL} to skip it (much faster for
+large tables).}
 }
 \value{
 \code{matchups} with \code{p}, \code{low}, \code{high} (uncertainty about the model's
