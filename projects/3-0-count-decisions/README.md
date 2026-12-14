@@ -38,6 +38,7 @@ projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 | `17_direct_swing_model.R` | `swing_data.parquet`, `swing_result_values.csv`, `batter_swing_traits.parquet`, `pitcher_swing_traits.parquet` | `swing_direct_predictions.parquet`, `swing_direct_choices.csv` |
 | `18_outcome_swing_model.R` | as step 17 | `swing_outcome_predictions.parquet`, `swing_outcome_choices.csv` |
 | `19_swing_model_choice.R` | as step 17, and steps 17 and 18's files | `swing_model_scores.csv`, `swing_result_scores.csv`, `swing_model_final.rds` |
+| `20_chase_rate.R` | `all_pitches/` | `batter_chase_rates.parquet`, `chase_rate_scores.csv` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -609,6 +610,34 @@ scored. Step 18 takes most of an hour.
   season to season, and never clearly beat 3-0 alone.
 - **This is a limit of the data, not proof hitters are alike.** 3,081 swings,
   from hitters already selected to swing, can only reveal large differences.
+
+## How often would a batter chase? (step 20)
+
+`q`, the chance a green-lit batter swings at a pitch outside the zone, can't be
+measured on 3-0, where most batters are told to take. Instead each batter's
+chasing is measured against the league's in the same count, and the level is
+set separately. The count weights are the ones that best predict a batter's
+chase rate the next season on 2-0 and 3-1 (78,269 balls, 2021-2025).
+
+| What it used | Log loss gain per ball over the league average |
+|---|---|
+| 2-0 and 3-1 only | 0.0063 |
+| plus 0-0, 1-0, 2-1 | 0.0071 |
+| plus 3-2 | 0.0064 |
+| plus 0-1, 0-2, 1-1, 1-2, 2-2 | 0.0061 |
+| learned weights | 0.0071 |
+
+- **Chosen weights:** 2-0 and 3-1 count in full; 0-0, 1-0, 2-1 and 3-2 count 0.1
+  each. Only the earlier counts clearly help.
+- **Batters chase far less on 3-0:** 4.1% of balls, against 21.7% on 2-0 and 3-1.
+- **The ordering holds on 3-0:** the fifth of batters who chase least elsewhere
+  chased 2.4% of 3-0 balls, the fifth who chase most 6.5%. Who gets to swing on
+  3-0 may be part of that.
+- **2025 batters, swinging as on 2-0 and 3-1:** median 22%, and only 4% are
+  below the 15% chase rate where step 14's league averages break even.
+
+The data can rank batters but can't say how much a green-lit batter would hold
+back, so the final answer should cover chase rates from about 4% to 22%.
 
 ## Next
 
