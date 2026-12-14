@@ -39,6 +39,7 @@ projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 | `18_outcome_swing_model.R` | as step 17 | `swing_outcome_predictions.parquet`, `swing_outcome_choices.csv` |
 | `19_swing_model_choice.R` | as step 17, and steps 17 and 18's files | `swing_model_scores.csv`, `swing_result_scores.csv`, `swing_model_final.rds` |
 | `20_chase_rate.R` | `all_pitches/` | `batter_chase_rates.parquet`, `chase_rate_scores.csv` |
+| `21_chase_model.R` | `all_pitches/`, `batter_characteristics.parquet`, `pitcher_characteristics.parquet`, `batter_chase_rates.parquet` | `chase_model_scores.csv`, `chase_model_final.rds`, `batter_chase_estimates.parquet` and `.csv` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -638,6 +639,29 @@ chase rate the next season on 2-0 and 3-1 (78,269 balls, 2021-2025).
 
 The data can rank batters but can't say how much a green-lit batter would hold
 back, so the final answer should cover chase rates from about 4% to 22%.
+
+## A chase rate for every batter (step 21)
+
+The chance of swinging at a pitch outside the zone if a 3-0 green light looks
+like batting at 2-0 or 3-1: a penalized logistic regression on the batter's
+chase ratio (step 20) and other traits, the pitcher's traits, the situation and
+the count. Scored on the 78,269 balls on 2-0 and 3-1 of 2021-2025, each season
+by a model fit on earlier ones.
+
+| Version | Log loss | Gain over step 20 |
+|---|---|---|
+| League rate by count | 0.532 | -0.0074 |
+| Step 20's ratio times the league rate | 0.525 | 0 |
+| Model, 2-0 and 3-1 only | 0.522 | +0.0021 (+0.0016, +0.0025) |
+
+- **The model clearly beats the simpler ratio,** and its chances match what
+  happened: 0.143 to 0.319 predicted by fifth, 0.141 to 0.315 actual.
+- **Other counts didn't help:** every test season chose a weight of zero.
+- **Every 2025 batter has a rate** (673; 115 without history get close to the
+  league's), at 2-0 and at 3-1, averaged over the same 500 3-0 pitchers and
+  situations. Median 20.7% at 2-0 and 27.0% at 3-1.
+- **Few would be under 15%,** step 14's league break-even: 56 batters at 2-0
+  and 5 at 3-1. Juan Soto is lowest (9%), Salvador Pérez highest (41%), at 2-0.
 
 ## Next
 
