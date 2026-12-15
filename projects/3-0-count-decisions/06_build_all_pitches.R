@@ -1,4 +1,4 @@
-# 3-0 count decisions, step 5: every pitch, for the zone model.
+# 3-0 count decisions, step 6: every pitch, for the zone model.
 #
 # The next models need to know where pitchers throw (in the strike zone or not)
 # for a given batter, pitcher and game situation. A 3-0 count has only ~70,000
@@ -13,7 +13,7 @@
 # automatic balls and strikes, pitchouts, and pitches with no location.
 #
 # Run from anywhere in the repo:
-#   Rscript projects/3-0-count-decisions/05_build_all_pitches.R
+#   Rscript projects/3-0-count-decisions/06_build_all_pitches.R
 # Writes output/all_pitches/season=<year>.parquet, one file per season
 # (git-ignored; rerun to recreate). Read them all with
 #   arrow::open_dataset("projects/3-0-count-decisions/output/all_pitches")

@@ -1,4 +1,4 @@
-# 3-0 count decisions, step 20: how often each batter might chase with a green light.
+# 3-0 count decisions, step 18: how often each batter might chase with a green light.
 #
 # q can't be measured on 3-0: most batters are told to take. Instead, how much
 # more or less than the league a batter chases is measured in other counts, each
@@ -9,8 +9,8 @@
 # For each season 2021-2025 the weights are chosen on earlier seasons only. 3-0
 # is used only as a check on the ordering.
 #
-# Run from anywhere in the repo, after step 5:
-#   Rscript projects/3-0-count-decisions/20_chase_rate.R
+# Run from anywhere in the repo, after step 6:
+#   Rscript projects/3-0-count-decisions/18_chase_rate.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -18,7 +18,7 @@ suppressMessages(library(tidyverse))
 
 out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", "output")
 pitch_dir <- file.path(out_dir, "all_pitches")
-if (!dir.exists(pitch_dir)) stop("Run step 05 first: ", pitch_dir, " is missing.", call. = FALSE)
+if (!dir.exists(pitch_dir)) stop("Run step 06 first: ", pitch_dir, " is missing.", call. = FALSE)
 
 groups <- list(
   hitter = c("3-1", "2-0"), earlier = c("2-1", "1-0", "0-0"), full = "3-2",
@@ -127,7 +127,7 @@ cat("\n", max(seasons), " batters: chase rate if swinging as on 2-0 and 3-1, per
 print(round(quantile(recent$q_free, c(0.05, 0.25, 0.5, 0.75, 0.95)), 3))
 cat("League level on 2-0 and 3-1:", sprintf("%.1f%%", 100 * hitter_level),
     " on 3-0:", sprintf("%.1f%%", 100 * three_oh_level), "\n")
-cat("Share below 15% (step 14's break-even):", sprintf("%.0f%%", 100 * mean(recent$q_free < 0.15)), "\n")
+cat("Share below 10% (step 5's break-even):", sprintf("%.0f%%", 100 * mean(recent$q_free < 0.10)), "\n")
 
 # Does the ordering hold on 3-0? Fifths of batters by their ratio.
 cat("\nBalls thrown on 3-0, by fifth of the batter's chase ratio:\n")

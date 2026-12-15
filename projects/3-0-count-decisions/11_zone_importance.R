@@ -1,6 +1,6 @@
-# 3-0 count decisions, step 10: what does the full zone model rely on?
+# 3-0 count decisions, step 11: what does the full zone model rely on?
 #
-# The model is step 7's penalized regression on 3-0 pitches with the pitcher's
+# The model is step 8's penalized regression on 3-0 pitches with the pitcher's
 # and batter's characteristics, the situation and handedness. It is fit on
 # 2017-2022 (penalty chosen on 2023) and examined on the 2024-2025 pitches:
 #
@@ -12,8 +12,8 @@
 # This describes the model. It isn't used to choose inputs: that would use the
 # test pitches.
 #
-# Run from anywhere in the repo, after steps 5 and 6:
-#   Rscript projects/3-0-count-decisions/10_zone_importance.R
+# Run from anywhere in the repo, after steps 6 and 7:
+#   Rscript projects/3-0-count-decisions/11_zone_importance.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -23,7 +23,7 @@ out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", 
 need <- c("all_pitches", "pitcher_characteristics.parquet", "batter_characteristics.parquet")
 missing <- need[!file.exists(file.path(out_dir, need))]
 if (length(missing) > 0) {
-  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 05 and 06 first.", call. = FALSE)
+  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 06 and 07 first.", call. = FALSE)
 }
 
 set.seed(116)

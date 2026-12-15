@@ -1,4 +1,4 @@
-# 3-0 count decisions, step 15: swings to learn S from, and what results are worth.
+# 3-0 count decisions, step 13: swings to learn S from, and what results are worth.
 #
 # S is the value of swinging at a pitch in the zone. 3-0 swings are few, so
 # this also keeps swings at strikes from counts that might stand in for them:
@@ -10,7 +10,7 @@
 # Bunts and pitchouts are left out.
 #
 # Run from anywhere in the repo, after step 3:
-#   Rscript projects/3-0-count-decisions/15_swing_dataset.R
+#   Rscript projects/3-0-count-decisions/13_swing_dataset.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)

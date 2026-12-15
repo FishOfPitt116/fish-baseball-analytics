@@ -96,7 +96,7 @@ characteristic_names <- function(role = c("pitcher", "batter")) {
 #' `swing_rate_three_balls`, `zone_height`, `contact_quality`, `walk_rate`
 #' and `strikeout_rate`.
 #'
-#' @param pitches Pitches from the all-pitches dataset (project step 5) with
+#' @param pitches Pitches from the all-pitches dataset (project step 6) with
 #'   `season`, the player's ID, `balls`, `strikes`, `count_pre`,
 #'   `in_strike_zone`, `swing`, `description`, `events`, `pitch_type`,
 #'   `release_speed`, `zone`, `sz_top`, `sz_bot` and

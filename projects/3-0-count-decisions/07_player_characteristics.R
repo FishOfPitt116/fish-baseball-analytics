@@ -1,4 +1,4 @@
-# 3-0 count decisions, step 6: pitcher and batter characteristics.
+# 3-0 count decisions, step 7: pitcher and batter characteristics.
 #
 # For the zone model: measurable traits of each pitcher (zone rate, walk rate,
 # velocity, ...) and batter (chase rate, contact rate, zone height, ...) that
@@ -10,8 +10,8 @@
 # earlier data, so it gets no rows. A player with no history gets the league
 # average and `has_history = FALSE`.
 #
-# Run from anywhere in the repo, after step 5:
-#   Rscript projects/3-0-count-decisions/06_player_characteristics.R
+# Run from anywhere in the repo, after step 6:
+#   Rscript projects/3-0-count-decisions/07_player_characteristics.R
 # Writes output/pitcher_characteristics.parquet and
 # output/batter_characteristics.parquet (git-ignored; rerun to recreate).
 
@@ -22,7 +22,7 @@ out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", 
 pitch_dir <- file.path(out_dir, "all_pitches")
 files <- list.files(pitch_dir, pattern = "^season=.*\\.parquet$", full.names = TRUE)
 if (length(files) == 0) {
-  stop("No season files in output/all_pitches/. Run step 05_build_all_pitches.R first.", call. = FALSE)
+  stop("No season files in output/all_pitches/. Run step 06_build_all_pitches.R first.", call. = FALSE)
 }
 
 window <- 3   # earlier seasons to use

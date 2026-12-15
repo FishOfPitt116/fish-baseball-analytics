@@ -1,8 +1,8 @@
-# 3-0 count decisions, step 11: the final zone model.
+# 3-0 count decisions, step 12: the final zone model.
 #
 # A penalized regression on 3-0 pitches with the pitcher's and batter's
-# characteristics, the situation and handedness (step 8: other counts add
-# nothing; step 7: the fancier models are no better).
+# characteristics, the situation and handedness (step 9: other counts add
+# nothing; step 8: the fancier models are no better).
 #
 #   1. Rolling test: for each season 2021-2025, fit on the seasons before it
 #      (from 2017) and score it. These scores are the model's accuracy.
@@ -12,8 +12,8 @@
 #
 # There is no 2026 data yet, so the final fit itself has no unseen season.
 #
-# Run from anywhere in the repo, after steps 5 and 6:
-#   Rscript projects/3-0-count-decisions/11_final_zone_model.R
+# Run from anywhere in the repo, after steps 6 and 7:
+#   Rscript projects/3-0-count-decisions/12_final_zone_model.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -23,7 +23,7 @@ out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", 
 need <- c("all_pitches", "pitcher_characteristics.parquet", "batter_characteristics.parquet")
 missing <- need[!file.exists(file.path(out_dir, need))]
 if (length(missing) > 0) {
-  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 05 and 06 first.", call. = FALSE)
+  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 06 and 07 first.", call. = FALSE)
 }
 
 set.seed(116)
