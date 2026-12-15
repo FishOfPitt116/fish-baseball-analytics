@@ -1,6 +1,6 @@
-# 3-0 count decisions, step 19: which swing model to use for S.
+# 3-0 count decisions, step 17: which swing model to use for S.
 #
-# Scores steps 17 and 18 on the 3-0 swings of 2021-2025 they hadn't seen,
+# Scores steps 15 and 16 on the 3-0 swings of 2021-2025 they hadn't seen,
 # against two league averages, by the squared error of the runs gained over a
 # foul or miss:
 #   league average     the mean gain on earlier 3-0 swings
@@ -9,8 +9,8 @@
 # use only if it is clearly better (95% interval, resampling batters). The
 # winner is fit on every season and saved.
 #
-# Run from anywhere in the repo, after steps 17 and 18:
-#   Rscript projects/3-0-count-decisions/19_swing_model_choice.R
+# Run from anywhere in the repo, after steps 15 and 16:
+#   Rscript projects/3-0-count-decisions/17_swing_model_choice.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -24,7 +24,7 @@ need <- c(
 )
 missing <- need[!file.exists(file.path(out_dir, need))]
 if (length(missing) > 0) {
-  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 15 to 18 first.", call. = FALSE)
+  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 13 to 16 first.", call. = FALSE)
 }
 
 n_boot <- 2000

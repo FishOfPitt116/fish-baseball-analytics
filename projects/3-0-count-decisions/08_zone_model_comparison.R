@@ -1,4 +1,4 @@
-# 3-0 count decisions, step 7: which zone model predicts best?
+# 3-0 count decisions, step 8: which zone model predicts best?
 #
 # The chance a 3-0 pitch is in the strike zone is the shared first stage of the
 # auto-take and green-light questions. This step fits several kinds of model to
@@ -16,8 +16,8 @@
 # only, or also each player's identity.
 # Baselines to beat: the overall 3-0 zone rate, and the count alone.
 #
-# Run from anywhere in the repo, after steps 5 and 6:
-#   Rscript projects/3-0-count-decisions/07_zone_model_comparison.R
+# Run from anywhere in the repo, after steps 6 and 7:
+#   Rscript projects/3-0-count-decisions/08_zone_model_comparison.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -27,7 +27,7 @@ out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", 
 need <- c("all_pitches", "pitcher_characteristics.parquet", "batter_characteristics.parquet")
 missing <- need[!file.exists(file.path(out_dir, need))]
 if (length(missing) > 0) {
-  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 05 and 06 first.", call. = FALSE)
+  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 06 and 07 first.", call. = FALSE)
 }
 
 set.seed(116)

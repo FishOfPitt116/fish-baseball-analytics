@@ -21,7 +21,7 @@ chase_weights <- function(count_pre, weights) {
   out
 }
 
-# Adds `ratio` (step 20's chase ratio, 1 if unknown) and the traits, prefixed
+# Adds `ratio` (step 18's chase ratio, 1 if unknown) and the traits, prefixed
 # `b_` and `p_`. A player without a trait gets the season's average.
 chase_model_data <- function(balls, ratios, batter_chars, pitcher_chars) {
   at <- match(paste(balls$batter, balls$season), paste(ratios$batter, ratios$season))

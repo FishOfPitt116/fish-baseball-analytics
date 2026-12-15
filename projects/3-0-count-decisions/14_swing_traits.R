@@ -1,13 +1,13 @@
-# 3-0 count decisions, step 16: traits for the swing model.
+# 3-0 count decisions, step 14: traits for the swing model.
 #
 # Batters: contact rate, expected wOBA, home run rate and hard hit rate on balls
-# in play. Pitchers: whiff rate and the same three, allowed. As in step 6, a
+# in play. Pitchers: whiff rate and the same three, allowed. As in step 7, a
 # season's values come only from the player's three earlier seasons, shrunk
-# toward the league. They're kept apart from step 6's, so the zone model doesn't
+# toward the league. They're kept apart from step 7's, so the zone model doesn't
 # change.
 #
-# Run from anywhere in the repo, after step 5:
-#   Rscript projects/3-0-count-decisions/16_swing_traits.R
+# Run from anywhere in the repo, after step 6:
+#   Rscript projects/3-0-count-decisions/14_swing_traits.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -15,7 +15,7 @@ suppressMessages(library(tidyverse))
 
 out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", "output")
 pitch_dir <- file.path(out_dir, "all_pitches")
-if (!dir.exists(pitch_dir)) stop("Run step 05 first: ", pitch_dir, " is missing.", call. = FALSE)
+if (!dir.exists(pitch_dir)) stop("Run step 06 first: ", pitch_dir, " is missing.", call. = FALSE)
 
 pitches <- arrow::open_dataset(pitch_dir) |>
   select(season, batter, pitcher, description, events, swing, launch_speed, estimated_woba_using_speedangle) |>

@@ -7,7 +7,7 @@
 player_season_stats(pitches, role = c("pitcher", "batter"), traits = NULL)
 }
 \arguments{
-\item{pitches}{Pitches from the all-pitches dataset (project step 5) with
+\item{pitches}{Pitches from the all-pitches dataset (project step 6) with
 \code{season}, the player's ID, \code{balls}, \code{strikes}, \code{count_pre},
 \code{in_strike_zone}, \code{swing}, \code{description}, \code{events}, \code{pitch_type},
 \code{release_speed}, \code{zone}, \code{sz_top}, \code{sz_bot} and

@@ -11,9 +11,8 @@ register. Retrosheet play-by-play is used only to check the Statcast results
 
 ## Steps
 
-Run everything: `Rscript projects/3-0-count-decisions/run_all.R` (about 17
-minutes; most of it is adding game state to every pitch of ten seasons and
-fitting the zone models). After a change, rebuild from the first step you added
+Run everything: `Rscript projects/3-0-count-decisions/run_all.R` (about an
+hour and a half; most of it is the two swing models, steps 15 and 16). After a change, rebuild from the first step you added
 or changed, reusing the earlier output: `Rscript
 projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 
@@ -23,26 +22,24 @@ projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 | `02_pitch_outcome_charts.R` | `three_oh_pitches.parquet` | `pie_1_took_vs_swung.png`, `pie_2_took_results.png`, `pie_3_swung_results.png` |
 | `03_run_expectancy.R` | Statcast pitches (every pitch), `three_oh_pitches.parquet` | `re_count_matrix_by_season.parquet`, `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `re_matrix_2016_2025.png`, `re_by_count.png`, `three_oh_value_by_state.png` |
 | `04_retrosheet_check.R` | Retrosheet plays (every pitch), `three_oh_pitch_values.parquet`, `re_count_matrix_2016_2025.parquet` | `retrosheet_match.parquet` |
-| `05_build_all_pitches.R` | Statcast pitches (every pitch) | `all_pitches/season=<year>.parquet` (one file per season) |
-| `06_player_characteristics.R` | `all_pitches/` | `pitcher_characteristics.parquet`, `batter_characteristics.parquet` |
-| `07_zone_model_comparison.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_model_scores.csv`, `zone_model_test_predictions.parquet`, `zone_model_scores.png` |
-| `08_count_interaction_test.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `count_interaction_scores.csv`, `count_interaction_differences.csv` |
-| `09_compact_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_test_predictions.parquet` | `compact_model_order.csv`, `compact_model_sizes.csv`, `compact_model_scores.csv`, `compact_model_effects.csv` |
-| `10_zone_importance.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_importance_groups.csv`, `zone_importance_without.csv`, `zone_importance_inputs.csv`, `zone_importance_effects.csv` |
-| `11_final_zone_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, player IDs | `zone_model_final.rds`, `zone_chances_2025.parquet`, `zone_model_rolling_scores.csv`, `zone_model_rolling_calibration.csv` |
-| `12_auto_take.R` | `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_final.rds`, `zone_chances_2025.parquet` | `take_values_2025.parquet`, `take_values_by_state.csv`, `take_check.csv` |
-| `13_swing_values.R` | `re_count_matrix_2016_2025.parquet`, `three_oh_pitch_values.parquet`, `take_values_by_state.csv` | `swing_pitches.parquet`, `swing_values_by_state.csv` |
-| `14_decision.R` | `take_values_by_state.csv`, `take_values_2025.parquet`, `swing_values_by_state.csv`, `swing_pitches.parquet` | `decision_by_state.csv`, `decision_sensitivity.csv`, `decision_2025.parquet` |
-| `15_swing_dataset.R` | Statcast pitches (every pitch), `re_count_matrix_2016_2025.parquet` | `swing_data.parquet`, `swing_result_values.csv` |
-| `16_swing_traits.R` | `all_pitches/` | `batter_swing_traits.parquet`, `pitcher_swing_traits.parquet` |
-| `17_direct_swing_model.R` | `swing_data.parquet`, `swing_result_values.csv`, `batter_swing_traits.parquet`, `pitcher_swing_traits.parquet` | `swing_direct_predictions.parquet`, `swing_direct_choices.csv` |
-| `18_outcome_swing_model.R` | as step 17 | `swing_outcome_predictions.parquet`, `swing_outcome_choices.csv` |
-| `19_swing_model_choice.R` | as step 17, and steps 17 and 18's files | `swing_model_scores.csv`, `swing_result_scores.csv`, `swing_model_final.rds` |
-| `20_chase_rate.R` | `all_pitches/` | `batter_chase_rates.parquet`, `chase_rate_scores.csv` |
-| `21_chase_model.R` | `all_pitches/`, `batter_characteristics.parquet`, `pitcher_characteristics.parquet`, `batter_chase_rates.parquet` | `chase_model_scores.csv`, `chase_model_final.rds`, `batter_chase_estimates.parquet` and `.csv` |
-| `22_green_light.R` | steps 5, 11-13, 15, 20 and 21's files | `green_light_states.csv`, `decision_by_batter_state.parquet`, `decision_by_batter.csv`, `decision_summary_by_state.csv`, `decision_checks.csv`, `decision_matchups_2025.parquet` |
+| `05_league_average_decision.R` | Statcast pitches (every pitch), `three_oh_pitch_values.parquet`, `re_count_matrix_2016_2025.parquet` | `league_decision.csv`, `league_sensitivity.csv`, `take_values_by_state.csv`, `swing_values_by_state.csv` |
+| `06_build_all_pitches.R` | Statcast pitches (every pitch) | `all_pitches/season=<year>.parquet` (one file per season) |
+| `07_player_characteristics.R` | `all_pitches/` | `pitcher_characteristics.parquet`, `batter_characteristics.parquet` |
+| `08_zone_model_comparison.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_model_scores.csv`, `zone_model_test_predictions.parquet`, `zone_model_scores.png` |
+| `09_count_interaction_test.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `count_interaction_scores.csv`, `count_interaction_differences.csv` |
+| `10_compact_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, `zone_model_test_predictions.parquet` | `compact_model_order.csv`, `compact_model_sizes.csv`, `compact_model_scores.csv`, `compact_model_effects.csv` |
+| `11_zone_importance.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet` | `zone_importance_groups.csv`, `zone_importance_without.csv`, `zone_importance_inputs.csv`, `zone_importance_effects.csv` |
+| `12_final_zone_model.R` | `all_pitches/`, `pitcher_characteristics.parquet`, `batter_characteristics.parquet`, player IDs | `zone_model_final.rds`, `zone_chances_2025.parquet`, `zone_model_rolling_scores.csv`, `zone_model_rolling_calibration.csv` |
+| `13_swing_dataset.R` | Statcast pitches (every pitch), `re_count_matrix_2016_2025.parquet` | `swing_data.parquet`, `swing_result_values.csv` |
+| `14_swing_traits.R` | `all_pitches/` | `batter_swing_traits.parquet`, `pitcher_swing_traits.parquet` |
+| `15_direct_swing_model.R` | `swing_data.parquet`, `swing_result_values.csv`, `batter_swing_traits.parquet`, `pitcher_swing_traits.parquet` | `swing_direct_predictions.parquet`, `swing_direct_choices.csv` |
+| `16_outcome_swing_model.R` | as step 15 | `swing_outcome_predictions.parquet`, `swing_outcome_choices.csv` |
+| `17_swing_model_choice.R` | as step 15, and steps 15 and 16's files | `swing_model_scores.csv`, `swing_result_scores.csv`, `swing_model_final.rds` |
+| `18_chase_rate.R` | `all_pitches/` | `batter_chase_rates.parquet`, `chase_rate_scores.csv` |
+| `19_chase_model.R` | `all_pitches/`, `batter_characteristics.parquet`, `pitcher_characteristics.parquet`, `batter_chase_rates.parquet` | `chase_model_scores.csv`, `chase_model_final.rds`, `batter_chase_estimates.parquet` and `.csv` |
+| `20_green_light.R` | steps 5, 6, 12, 13, 18 and 19's files | `green_light_states.csv`, `decision_by_batter_state.parquet`, `decision_by_batter.csv`, `decision_summary_by_state.csv`, `decision_checks.csv`, `decision_matchups_2025.parquet` |
 
-Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 5 about 4, step 6 under 1, step 7 about 11. Statcast comes from
+Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 6 about 4, step 7 under 1, step 8 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
 
 ## Figures
@@ -56,11 +53,12 @@ Rscript projects/3-0-count-decisions/figures/01_swing_rate_by_season.R
 ```
 
 `figures/theme.R` holds what the charts share (colors, theme, the key beside the
-footnote). The charts from steps 2, 3 and 7 are still drawn inside those steps.
+footnote). The charts from steps 2, 3 and 8 are still drawn inside those steps.
 
 | Figure script | Reads | Writes to `output/figures/` |
 |---|---|---|
 | `01_swing_rate_by_season.R` | `three_oh_pitches.parquet` | `swing_rate_by_season.png` |
+| `05_what_moves_the_verdict.R` | `league_sensitivity.csv` | `what_moves_the_verdict.png` |
 
 ## The dataset
 
@@ -233,7 +231,54 @@ Statcast reproduces (step 4):
   of getting to 3-0 and of everything after the 3-0 pitch, so it was replaced
   by the per-pitch values above.
 
-## Every pitch (step 5)
+## The first answer: league averages (step 5)
+
+`difference = green light - take`, with every input at its league average:
+`p` (share of 3-0 pitches in the zone) 62%, `S` and `C` from the results of 3-0
+swings, priced in each base-out state, and states weighted by how often they
+come up. A green light is taken to mean chasing as on 2-0, since on 3-0 many
+batters are told to take.
+
+| Chase rate `q` | Green light minus take, runs per 3-0 pitch |
+|---|---|
+| 4.1% (as on 3-0) | +0.0050 (-0.0006 to +0.0110) |
+| 10.1% | 0 (break-even) |
+| 20.7% (as on 2-0) | -0.0087 (-0.0144 to -0.0027) |
+| 26.7% (as on 3-1) | -0.0137 (-0.0196 to -0.0076) |
+
+- **On league averages, take.** The verdict turns on the chase rate: below
+  about 10% the green light is ahead.
+- **By state** (chasing as on 2-0) the green light is ahead in 11 of 24, mostly
+  with two outs.
+- Intervals resample batters' 3-0 swings, so they cover `S` and `C`, not `p` or
+  `q`.
+
+**What the answer leans on.** Each input takes every player's value, one at a
+time, with the rest at league average, giving a spread of differences
+(`figures/05_what_moves_the_verdict.R` draws them: box 25th to 75th percentile,
+line at the median, whiskers 5th to 95th). Players are measured on 2-0, 3-0 and
+3-1 pitches (2-0 only for `q`), each pulled toward the league and then spread as
+widely as players really differ, so small-sample luck doesn't widen it. The
+situation takes every 3-0 pitch's base-out state.
+
+| Input | Middle half of players | Difference, middle half | Width |
+|---|---|---|---|
+| Situation: outs and runners | | -0.034 to +0.008 | 0.042 |
+| `S`: value of swinging at a strike | -0.060 to -0.039 runs | -0.016 to -0.003 | 0.013 |
+| `q`: batter's chase rate | 16% to 25% | -0.012 to -0.005 | 0.008 |
+| `p`: pitcher's strike rate | 60% to 64% | -0.010 to -0.007 | 0.003 |
+| `p`: strikes the batter sees | 61% to 63% | -0.009 to -0.008 | 0.001 |
+| `C`: value of a chase | -0.096 to -0.090 runs | -0.009 to -0.008 | 0.001 |
+
+- **The situation matters most,** about three times any player input.
+- **Among players, the value of their swings comes first,** then how often they
+  chase. No player input moves the middle half across zero; only the best
+  swingers, in the upper whisker of `S`, cross it.
+- A spread between players is not the same as being able to predict a player:
+  steps 15 to 17 found no model of `S` that beats the league average on 3-0
+  swings.
+
+## Every pitch (step 6)
 
 `all_pitches/`: one row per regular-season pitch of 2016-2025, 6,690,644 rows,
 one Parquet file per season. Read it with
@@ -261,7 +306,7 @@ outcomes.
 - **Share of pitches in the strike zone, by count:** 0-0 52.9%, 1-0 54.2%,
   2-0 58.0%, **3-0 61.9%**, 3-1 61.1%, 3-2 57.8%, 0-2 32.4%, 1-2 37.7%.
 
-## Player characteristics (step 6)
+## Player characteristics (step 7)
 
 Traits of each pitcher and batter, to say why players differ, not only who they
 are. A season's values come only from the player's **earlier** seasons (the
@@ -287,7 +332,7 @@ player and season (`pitcher` or `batter`, `season`, `n_prior`, `has_history`).
   0.40. Zone rate with three balls is only measurable for 17 pitchers, so it
   will carry little weight.
 
-## Zone model comparison (step 7)
+## Zone model comparison (step 8)
 
 How well can the chance a 3-0 pitch is in the strike zone (any part of the ball
 touches it) be predicted from the pitcher, the batter and the situation? This is
@@ -343,7 +388,7 @@ below is fit on the same pitches and scored on 3-0 pitches it hasn't seen.
 - **Pooling every count doesn't help.** xgboost does as well either way, and
   the linear models do much worse on every count (about +0.0005 vs. +0.0022).
   Their calibration slopes are 0.56-0.63, so the traits' effects are weaker at
-  3-0 than in other counts and one shared effect per trait is too strong. Step 8
+  3-0 than in other counts and one shared effect per trait is too strong. Step 9
   tests this with effects that vary by count.
 - **Player identity adds little or nothing.** It leaves the 3-0 only models
   about where they were and hurts the every-count mixed models. It only raises
@@ -356,7 +401,7 @@ below is fit on the same pitches and scored on 3-0 pitches it hasn't seen.
   thrown over the middle, velocity and strikeout rate, and the batter's walk
   rate, zone contact rate, chase rate, zone swing rate and contact quality.
   This ranking scores one column at a time, so it can understate an input spread
-  over several columns, such as the situation (see step 10).
+  over several columns, such as the situation (see step 11).
 
 Caveats: intervals resample batters, not pitchers. The validation scores are a
 little flattering, since validation chose early stopping and penalties. The test
@@ -364,12 +409,12 @@ seasons have been looked at by later steps too. The same pitches and seed give
 the same models (the fit sorts the pitches, since reading them keeps no order);
 a different seed can move an xgboost gain by around 0.001.
 
-## Do other counts help, with effects that change by count? (step 8)
+## Do other counts help, with effects that change by count? (step 9)
 
-Step 7's linear models did much worse on every count than on 3-0 pitches alone,
-but gave each trait one effect for every count. Step 8 refits the penalized
+Step 8's linear models did much worse on every count than on 3-0 pitches alone,
+but gave each trait one effect for every count. Step 9 refits the penalized
 regression letting the pitcher's and batter's traits and handedness have a
-different effect by count. Same splits as step 7, so this is a second look at
+different effect by count. Same splits as step 8, so this is a second look at
 the 2024-2025 test pitches.
 
 | Model (penalized regression) | Gain over the 3-0 rate | AUC |
@@ -387,11 +432,11 @@ the 2024-2025 test pitches.
 - **Pitcher traits act differently at 3-0.** For example, zone rate when ahead
   has a slightly positive shared effect and a negative one at 3-0. The traits are
   correlated, so no single number should be read on its own.
-- This step runs glmnet's whole penalty path. Step 7 used the default, which
+- This step runs glmnet's whole penalty path. Step 8 used the default, which
   stops early, so its every-count penalized regression reads +0.0003 rather than
   +0.0007. Its conclusions don't change.
 
-## A small model (step 9)
+## A small model (step 10)
 
 A plain logistic regression on 3-0 pitches: the batter's contact quality plus a
 few pitcher traits and parts of the situation, added one at a time in the order
@@ -414,13 +459,13 @@ that best predicts left-out training seasons. Seven inputs scored best on 2023
   (-0.0004 to +0.0007 either way).
 - **The chances are narrow:** 56% to 66% from the 10th to the 90th percentile.
 - An earlier three-input version left the situation out and kept only about 60%
-  of the full model's gain. The situation was added after step 10, which had
+  of the full model's gain. The situation was added after step 11, which had
   looked at the test seasons, so their score here is a little less independent.
 - These are associations, not causes.
 
-## What the zone model relies on (step 10)
+## What the zone model relies on (step 11)
 
-Step 7's penalized regression on 3-0 pitches (pitcher and batter
+Step 8's penalized regression on 3-0 pitches (pitcher and batter
 characteristics, situation, handedness), examined on the 2024-2025 pitches.
 This describes the model; it wasn't used to choose inputs.
 
@@ -451,7 +496,7 @@ This describes the model; it wasn't used to choose inputs.
 - Correlated traits (the pitcher's several zone rates) share credit, so a single
   trait's size or sign shouldn't be read on its own.
 
-## The final zone model (step 11)
+## The final zone model (step 12)
 
 A penalized regression on 3-0 pitches with the pitcher's and batter's
 characteristics, the situation and handedness.
@@ -494,77 +539,7 @@ middle of the table is 67%, not the 63% of all 2025 3-0 pitches. The chance
 runs from 64% to 70% over the middle 80% of matchups, with intervals about 3
 points wide.
 
-## What an automatic take is worth (step 12)
-
-`take = p * value_if_strike + (1 - p) * value_if_ball`, in runs gained or lost
-from the 3-0 count. `p` is step 11's chance the pitch is in the zone; a ball is
-a walk (with any run it forces in) and a strike is 3-1. Umpires are assumed to
-call the zone. The two values come from the ten-season run expectancy table,
-since one season has too few plate appearances in the rarer base-out states.
-
-- **Bases empty, nobody out:** a called strike is -0.074 runs and a walk
-  +0.159, so taking breaks even when 68% of pitches are strikes.
-- **2025 matchups in that situation:** -0.004 to +0.011 runs over the middle
-  80%, median +0.004. Taking is close to break-even for almost everyone.
-- **By situation:** most of the 24 states are within 0.04 of zero. Taking loses
-  the most with runners on 2nd and 3rd and nobody out, or 1st and 2nd and two
-  outs (-0.06). It gains the most with the bases loaded and nobody out (+0.25)
-  and a runner on 3rd with nobody out (+0.20), both rare; in the latter the
-  table even has 3-1 worth more than 3-0, which is noise.
-
-**Against the pitches batters really took** (2021-2025, complete innings, each
-season's `p` from a model fit on the seasons before it):
-
-| Pitches taken | Model's `p` | In the zone | Called strike | Predicted runs | Actual runs |
-|---|---|---|---|---|---|
-| 32,405 | 61.2% | 59.6% | 62.9% | +0.0102 | +0.0068 |
-
-- **The predictions are close,** 0.003 runs high, and close state by state.
-- **Umpires call more strikes than the zone holds:** 3.3 points more on these
-  pitches, worth about 0.008 runs. So with human umpires a take is worth less
-  than the zone alone implies; automated calls would remove the gap.
-- **Taken pitches are a selected group.** Batters swing mostly at strikes, so
-  fewer taken pitches are in the zone (59.6%) than the model expects of all
-  3-0 pitches. Under an automatic take every pitch counts, so `p` is the right
-  chance for the policy.
-
-## Green light against automatic take (steps 13 and 14)
-
-`green light = p * S + (1 - p) * [q * C + (1 - q) * value_if_ball]`. A first
-pass with league averages, from real 3-0 pitches only (complete innings): `S`
-(swinging at a pitch in the zone), `q` (chasing one outside it) and `C` (what
-the chase is worth). Averages are by base-out state, leaning toward the league
-where a state has few swings.
-
-- **A swing at a strike** was worth 0.017 runs more than taking it (5,979
-  swings), all from balls in play: a foul or miss goes to 3-1, like a strike.
-- **A chase** was worth 0.190 runs less than taking the ball (1,070 chases, 4.1%
-  of balls).
-- **League average:** the green light is ahead by 0.0078 runs a 3-0 pitch (95%
-  interval 0.0008 to 0.015). The two break even at a 15% chase rate.
-- **It depends on chasing and on how good the swings stay:**
-
-| Chase rate | All of the gain on strikes | Half | None |
-|---|---|---|---|
-| 0% | +0.0107 | +0.0054 | 0 |
-| 4.1% (observed) | +0.0078 | +0.0024 | -0.0029 |
-| 10% | +0.0036 | -0.0018 | -0.0072 |
-| 20% | -0.0036 | -0.0090 | -0.0143 |
-| 30% | -0.0108 | -0.0161 | -0.0215 |
-
-- **By situation it is mostly unclear.** Only 3 of 24 states have an interval
-  clear of zero, all favoring the green light: bases empty with two outs
-  (+0.012), runner on 3rd with one out (+0.035) and 2nd and 3rd with two outs
-  (+0.058). With 24 states, one could be chance.
-- **Bases empty, nobody out** leans toward taking (-0.009, interval -0.021 to
-  +0.004), so every 2025 matchup in that situation does too. With league-average
-  swings, matchups differ only through `p`.
-
-**Read with care:** these are swings batters chose to make, usually at pitches
-they liked. A green light for everyone would likely gain less on strikes and
-chase more, and either one shrinks or reverses the edge.
-
-## Data for the swing model (steps 15 and 16)
+## Data for the swing model (steps 13 and 14)
 
 The next pass makes `S` depend on who is hitting and pitching. 3-0 swings are
 few, so swings at strikes from other counts are kept too, to be weighted by how
@@ -585,14 +560,14 @@ much they help predict 3-0 swings.
   rate does too (0.64), but what they allow on contact barely does (home runs
   0.19, expected wOBA 0.18).
 
-## Does who's swinging change `S`? (steps 17 to 19)
+## Does who's swinging change `S`? (steps 15 to 17)
 
 Two models of the runs a 3-0 swing at a strike gains over a foul or miss: a
 **direct** regression, and an **outcome** model (ball in play or not, then which
 result, priced by base-out state). Each uses batter and pitcher traits, the
 situation and the count, with other counts weighted as much as helps. For each
 season 2021-2025 everything is chosen on earlier seasons; 3,081 3-0 swings are
-scored. Step 18 takes most of an hour.
+scored. Step 16 takes most of an hour.
 
 | Model | Improvement in squared error over the league average |
 |---|---|
@@ -613,7 +588,7 @@ scored. Step 18 takes most of an hour.
 - **This is a limit of the data, not proof hitters are alike.** 3,081 swings,
   from hitters already selected to swing, can only reveal large differences.
 
-## How often would a batter chase? (step 20)
+## How often would a batter chase? (step 18)
 
 `q`, the chance a green-lit batter swings at a pitch outside the zone, can't be
 measured on 3-0, where most batters are told to take. Instead each batter's
@@ -635,24 +610,24 @@ chase rate the next season on 2-0 and 3-1 (78,269 balls, 2021-2025).
 - **The ordering holds on 3-0:** the fifth of batters who chase least elsewhere
   chased 2.4% of 3-0 balls, the fifth who chase most 6.5%. Who gets to swing on
   3-0 may be part of that.
-- **2025 batters, swinging as on 2-0 and 3-1:** median 22%, and only 4% are
-  below the 15% chase rate where step 14's league averages break even.
+- **2025 batters, swinging as on 2-0 and 3-1:** median 22%, and none are
+  below the 10% chase rate where step 5's league averages break even.
 
 The data can rank batters but can't say how much a green-lit batter would hold
 back, so the final answer should cover chase rates from about 4% to 22%.
 
-## A chase rate for every batter (step 21)
+## A chase rate for every batter (step 19)
 
 The chance of swinging at a pitch outside the zone if a 3-0 green light looks
 like batting at 2-0 or 3-1: a penalized logistic regression on the batter's
-chase ratio (step 20) and other traits, the pitcher's traits, the situation and
+chase ratio (step 18) and other traits, the pitcher's traits, the situation and
 the count. Scored on the 78,269 balls on 2-0 and 3-1 of 2021-2025, each season
 by a model fit on earlier ones.
 
-| Version | Log loss | Gain over step 20 |
+| Version | Log loss | Gain over step 18 |
 |---|---|---|
 | League rate by count | 0.532 | -0.0074 |
-| Step 20's ratio times the league rate | 0.525 | 0 |
+| Step 18's ratio times the league rate | 0.525 | 0 |
 | Model, 2-0 and 3-1 only | 0.522 | +0.0021 (+0.0016, +0.0025) |
 
 - **The model clearly beats the simpler ratio,** and its chances match what
@@ -661,10 +636,10 @@ by a model fit on earlier ones.
 - **Every 2025 batter has a rate** (673; 115 without history get close to the
   league's), at 2-0 and at 3-1, averaged over the same 500 3-0 pitchers and
   situations. Median 20.7% at 2-0 and 27.0% at 3-1.
-- **Few would be under 15%,** step 14's league break-even: 56 batters at 2-0
-  and 5 at 3-1. Juan Soto is lowest (9%), Salvador Pérez highest (41%), at 2-0.
+- **Almost none would be under 10%,** step 5's league break-even: 2 batters at
+  2-0 and none at 3-1. Juan Soto is lowest (9%), Salvador Pérez highest (41%), at 2-0.
 
-## The answer: automatic take or green light (step 22)
+## The answer: automatic take or green light (step 20)
 
 `difference = p * gain + (1 - p) * q * cost`, for every 2025 batter in all 24
 base-out states. `gain` (swinging at a strike, less taking it) and `cost`
@@ -715,6 +690,6 @@ chose to make. Pitchers might throw differently to a lineup that swings on 3-0.
 
 ## Next
 
-The question has an answer (step 22). What would sharpen it: win probability in
+The question has an answer (step 20). What would sharpen it: win probability in
 place of runs, so score and inning count; some way to learn how much a
 green-lit batter holds back; and more seasons of 3-0 swings.

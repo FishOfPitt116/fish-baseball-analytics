@@ -1,20 +1,20 @@
-# 3-0 count decisions, step 9: a small zone model that can be explained.
+# 3-0 count decisions, step 10: a small zone model that can be explained.
 #
 # A plain logistic regression on 3-0 pitches: the batter's contact quality plus
-# a few pitcher traits and parts of the game situation (step 8 showed other
-# counts' pitches add nothing; step 10 that the situation matters).
+# a few pitcher traits and parts of the game situation (step 9 showed other
+# counts' pitches add nothing; step 11 that the situation matters).
 #
 #   - The order the other inputs are added in comes from the training seasons
 #     only (2017-2022), leaving one season out at a time.
 #   - The number of inputs (3, 5 or 7) is chosen on 2023.
 #   - Only the chosen size is scored on 2024-2025, and compared pitch by pitch
-#     with step 7's full 3-0 penalized regression.
+#     with step 8's full 3-0 penalized regression.
 #
 # Each input's effect is per standard deviation on the training pitches, with
 # intervals from resampling whole pitchers (the batter trait: whole batters).
 #
-# Run from anywhere in the repo, after steps 5, 6 and 7:
-#   Rscript projects/3-0-count-decisions/09_compact_model.R
+# Run from anywhere in the repo, after steps 6, 7 and 8:
+#   Rscript projects/3-0-count-decisions/10_compact_model.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -24,7 +24,7 @@ out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", 
 need <- c("all_pitches", "pitcher_characteristics.parquet", "batter_characteristics.parquet", "zone_model_test_predictions.parquet")
 missing <- need[!file.exists(file.path(out_dir, need))]
 if (length(missing) > 0) {
-  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 05, 06 and 07 first.", call. = FALSE)
+  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 06, 07 and 08 first.", call. = FALSE)
 }
 
 set.seed(116)

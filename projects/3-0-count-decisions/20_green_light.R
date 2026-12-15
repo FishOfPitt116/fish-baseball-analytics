@@ -1,20 +1,20 @@
-# 3-0 count decisions, step 22: automatic take against green light, by batter.
+# 3-0 count decisions, step 20: automatic take against green light, by batter.
 #
 #   difference = p * gain + (1 - p) * q * cost    (positive favors the green light)
-#   p     chance the pitch is in the zone (step 11's model)
+#   p     chance the pitch is in the zone (step 12's model)
 #   gain  swinging at a strike, less taking it
-#   q     the batter's chase rate with a green light (steps 20 and 21)
+#   q     the batter's chase rate with a green light (steps 18 and 19)
 #   cost  chasing a ball, less taking it
-# S (and so gain) is step 19's choice: the league's 3-0 result rates, priced in
+# S (and so gain) is step 17's choice: the league's 3-0 result rates, priced in
 # each base-out state. C (and so cost) is priced the same way from 3-0 chases.
 #
-# q has three scenarios: as the batter chases on 3-0 today (step 20's ratio at
-# the 3-0 level), as on 2-0, and as on 3-1 (step 21).
+# q has three scenarios: as the batter chases on 3-0 today (step 18's ratio at
+# the 3-0 level), as on 2-0, and as on 3-1 (step 19).
 #
 # Ranges resample batters' 3-0 swings, so they cover gain and cost, not q or p.
 #
-# Run from anywhere in the repo, after steps 11 to 13, 15, 20 and 21:
-#   Rscript projects/3-0-count-decisions/22_green_light.R
+# Run from anywhere in the repo, after steps 5, 12, 13, 18 and 19:
+#   Rscript projects/3-0-count-decisions/20_green_light.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -28,7 +28,7 @@ need <- c(
 )
 missing <- need[!file.exists(file.path(out_dir, need))]
 if (length(missing) > 0) {
-  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 05 to 21 first.", call. = FALSE)
+  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 05 to 19 first.", call. = FALSE)
 }
 
 set.seed(116)
@@ -40,7 +40,7 @@ read <- function(name) arrow::read_parquet(file.path(out_dir, name))
 csv <- function(name) read_csv(file.path(out_dir, name), show_col_types = FALSE)
 prices <- csv("swing_result_values.csv")
 take <- csv("take_values_by_state.csv")
-observed <- csv("swing_values_by_state.csv")  # step 13: the other way to value swings
+states_seen <- csv("swing_values_by_state.csv")  # step 5: how often each state comes up
 
 # 1. What swinging gains and chasing costs, by state ---------------------------------
 
@@ -78,7 +78,7 @@ cost_boot <- vapply(boot, `[[`, numeric(24), "cost")
 states <- tibble(
   state = take$state, value_if_strike = take$value_if_strike, value_if_ball = take$value_if_ball,
   gain = terms$gain, gain_low = apply(gain_boot, 1, quantile, 0.025), gain_high = apply(gain_boot, 1, quantile, 0.975),
-  cost = terms$cost, frequency = observed$pitches[match(take$state, observed$state)]
+  cost = terms$cost, frequency = states_seen$pitches[match(take$state, states_seen$state)]
 )
 write_csv(states, file.path(out_dir, "green_light_states.csv"))
 cat("3-0 swings at strikes:", nrow(strikes), " chases:", nrow(chases), "\n")
@@ -200,16 +200,13 @@ levels <- c(0, round(league_3_0, 3), 0.10, 0.15, 0.20, 0.27)
 checks <- bind_rows(
   map(levels, \(q) tibble(check = "chase rate", setting = q, !!!as.list(league_answer(q)))),
   map(c(0, 0.01, 0.02), \(x) tibble(check = "swings this much worse (at q = 0.10)", setting = x, !!!as.list(league_answer(0.10, gain_shift = x)))),
-  map(c(0.75, 1, 1.25), \(x) tibble(check = "chase cost times (at q = 0.20)", setting = x, !!!as.list(league_answer(0.20, cost_factor = x)))),
-  tibble(check = "step 13 state averages (at q = 0.10)", setting = NA, !!!as.list(league_answer(
-    0.10, gain = observed$gain[match(states$state, observed$state)], cost = observed$cost[match(states$state, observed$state)]
-  )))
+  map(c(0.75, 1, 1.25), \(x) tibble(check = "chase cost times (at q = 0.20)", setting = x, !!!as.list(league_answer(0.20, cost_factor = x))))
 )
 write_csv(checks, file.path(out_dir, "decision_checks.csv"))
 cat("\nLeague answer under other assumptions (runs per 3-0 pitch against always taking):\n")
 print(as.data.frame(mutate(checks, across(c(always, picked), \(x) round(x, 4)))), row.names = FALSE)
 
-# 6. Step 11's 2025 matchups, bases empty and nobody out ------------------------------
+# 6. Step 12's 2025 matchups, bases empty and nobody out ------------------------------
 
 empty <- filter(states, state == "___ 0")
 matchups <- read("zone_chances_2025.parquet") |>

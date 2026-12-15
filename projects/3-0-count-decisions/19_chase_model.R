@@ -1,17 +1,17 @@
-# 3-0 count decisions, step 21: a chase rate for every batter.
+# 3-0 count decisions, step 19: a chase rate for every batter.
 #
 # The chance a batter swings at a pitch outside the zone, on the premise that a
 # 3-0 green light looks like batting at 2-0 or 3-1. For each season 2021-2025,
 # fit on the seasons before it and score that season's 2-0 and 3-1 balls,
 # against:
 #   league      the previous season's chase rate in that count
-#   step 20     that rate times the batter's chase ratio
-# The model is used only if it clearly beats step 20. Either way, every 2025
+#   step 18     that rate times the batter's chase ratio
+# The model is used only if it clearly beats step 18. Either way, every 2025
 # batter gets a rate at 2-0 and at 3-1, averaged over the same sample of 2025
 # 3-0 pitchers and situations, so batters compare.
 #
-# Run from anywhere in the repo, after steps 5, 6 and 20:
-#   Rscript projects/3-0-count-decisions/21_chase_model.R
+# Run from anywhere in the repo, after steps 6, 7 and 18:
+#   Rscript projects/3-0-count-decisions/19_chase_model.R
 # Writes to output/ (git-ignored; rerun to recreate).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -21,7 +21,7 @@ out_dir <- rprojroot::find_package_root_file("projects", "3-0-count-decisions", 
 need <- c("all_pitches", "batter_characteristics.parquet", "pitcher_characteristics.parquet", "batter_chase_rates.parquet")
 missing <- need[!file.exists(file.path(out_dir, need))]
 if (length(missing) > 0) {
-  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 05, 06 and 20 first.", call. = FALSE)
+  stop("Missing ", paste(missing, collapse = ", "), " in output/. Run steps 06, 07 and 18 first.", call. = FALSE)
 }
 
 first_season <- 2017
