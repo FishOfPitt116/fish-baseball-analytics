@@ -1,0 +1,160 @@
+/* The look of the FishCFB site: charcoal, gold, gradient cards. */
+:root {
+  color-scheme: dark;
+  --bg: #22252c;
+  --text: #e6edf3;
+  --soft: #9aa3b2;
+  --dim: #7d8590;
+  --gold: #c9962c;
+  --gold-light: #e8b84b;
+  --gold-dark: #5c4812;
+  --line: #3a3f4b;
+  --card: linear-gradient(160deg, #262a35, #1b1e26);
+  --take: #ff9a9a;
+  --take-bg: #3a2222;
+  --swing: #6fe79b;
+  --swing-bg: #1a4a2e;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+.site-nav { position: sticky; top: 0.6rem; z-index: 10; padding: 0.6rem 1rem 0; }
+.nav-inner {
+  max-width: 960px; height: 52px; margin: 0 auto; padding: 0 1.5rem; display: flex; align-items: center;
+  border-radius: 999px; background: rgba(27, 30, 38, 0.85); backdrop-filter: blur(10px);
+  border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.wordmark { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; color: inherit; text-decoration: none; }
+.wm-icon { width: 22px; height: 22px; color: var(--gold); flex-shrink: 0; }
+.wm-text { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.01em; }
+.wm-divider { width: 1px; height: 16px; background: currentColor; opacity: 0.3; }
+.wm-sub { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; }
+
+main { max-width: 992px; margin: 0 auto; padding: 1.8rem 1rem 3rem; }
+.page-title { margin: 0 0 0.2rem; font-size: 1.6rem; font-weight: 900; letter-spacing: 0.01em; }
+.page-sub { margin: 0 0 1.6rem; color: var(--soft); font-size: 0.92rem; }
+h2.section { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold); margin: 0 0 0.8rem; font-weight: 800; }
+#app { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+@media (min-width: 760px) { #app { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+
+section, .drawer { background: var(--card); border: 1px solid #2e323c; border-radius: 10px; padding: 1.1rem; }
+.pickers { border-left: 4px solid var(--gold); }
+.drawer { margin-top: 0.8rem; padding: 0; }
+
+/* Small uppercase labels, as on the site's stat cards. */
+.field, legend, .numbers label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+.field { display: block; }
+.field input, .field select, .numbers input {
+  display: block; width: 100%; margin-top: 0.4rem; padding: 0.55rem 0.7rem;
+  font-family: inherit; font-size: 1rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--text);
+  background: #1b1e26; border: 1px solid var(--line); border-radius: 8px;
+}
+.field input:hover, .field select:hover, .numbers input:hover { border-color: var(--gold); }
+.note { font-size: 0.85rem; color: var(--dim); }
+.field + .field { margin-top: 1rem; }
+.field .note { display: block; margin-top: 0.4rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+.situation { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; gap: 1rem; margin: 1.3rem 0; }
+fieldset { border: 0; padding: 0; margin: 0; text-align: center; }
+legend { margin: 0 auto 0.6rem; }
+
+/* Bases as squares turned on their corners; the checkbox covers each one. */
+.diamond { position: relative; width: 10rem; height: 6.5rem; }
+.base { position: absolute; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; cursor: pointer; }
+.base input { position: absolute; inset: 0.25rem; margin: 0; appearance: none; transform: rotate(45deg); background: #1b1e26; border: 2px solid var(--line); border-radius: 3px; cursor: pointer; }
+.base input:hover { border-color: var(--gold); }
+.base input:checked { background: var(--gold); border-color: var(--gold-light); }
+.base span { position: relative; pointer-events: none; font-size: 0.72rem; font-weight: 800; color: var(--soft); }
+.base input:checked + span { color: #1b1e26; }
+.second { left: 3.625rem; top: 0; }
+.third { left: 0.75rem; top: 2.875rem; }
+.first { right: 0.75rem; top: 2.875rem; }
+
+.outs { display: flex; gap: 0.4rem; }
+.outs label { position: relative; }
+.outs input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.outs span { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; background: #1b1e26; border: 2px solid var(--line); border-radius: 50%; font-weight: 800; color: var(--soft); }
+.outs input:hover + span { border-color: var(--gold); }
+.outs input:checked + span { background: var(--gold); border-color: var(--gold-light); color: #1b1e26; }
+input:focus-visible, select:focus-visible, button:focus-visible, .outs input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* The verdict card fades in from the winning color, like the site's team pages. */
+.result { --tone: var(--gold); text-align: center; border-radius: 18px; padding: 1.4rem 1.2rem;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tone) 28%, transparent), transparent 70%), var(--card); }
+.result[data-verdict="take"] { --tone: var(--take); }
+.result[data-verdict="swing"] { --tone: var(--swing); }
+#verdict { font-size: 2.6rem; line-height: 1.1; font-weight: 900; margin: 0; color: var(--tone); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+#margin { margin: 0.4rem 0 1.1rem; color: #c3cbe0; font-size: 0.92rem; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.choice { border-radius: 10px; padding: 0.8rem; background: rgba(0, 0, 0, 0.25); border: 1px solid #2e323c; }
+.choice.best.take { background: var(--take-bg); border-color: var(--take); }
+.choice.best.swing { background: var(--swing-bg); border-color: var(--swing); }
+.choice h2 { margin: 0; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+.choice p { font-size: 1.6rem; font-weight: 800; margin: 0.2rem 0 0; font-variant-numeric: tabular-nums; }
+.choice.best.take p { color: var(--take); }
+.choice.best.swing p { color: var(--swing); }
+#break_even { margin: 0.8rem 0 0; padding-top: 0.8rem; border-top: 1px solid #2e323c; font-size: 0.92rem; }
+
+.drawer-head { display: flex; align-items: center; gap: 0.4rem; width: 100%; padding: 1.1rem; border: 0; border-radius: 10px; font-size: 0.78rem; text-align: left; }
+.drawer-head:hover { color: #fff; }
+.arrow { display: inline-block; transition: transform 0.3s ease; }
+[aria-expanded="true"] .arrow { transform: rotate(180deg); }
+.drawer-panel { height: 0; overflow: hidden; }
+.drawer-body { display: flow-root; padding: 0 1.1rem 1.1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-panel { transition: height 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
+}
+.numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.2rem; align-items: end; }
+.numbers input { font-variant-numeric: tabular-nums; }
+.numbers input.custom { border-color: var(--gold); background: #3a3018; color: #f3dba0; }
+button {
+  font: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+  padding: 0.35rem 0.9rem; border-radius: 999px; background: transparent; color: var(--gold-light); border: 1px solid var(--gold-dark);
+}
+button:hover { border-color: var(--gold); color: #fff; }
+footer { margin-top: 2rem; font-size: 0.8rem; color: var(--dim); }
+
+/* A player's drawing, in team colors. */
+.player { display: block; overflow: visible; }
+.player .jersey { fill: var(--jersey); stroke: rgba(255, 255, 255, 0.45); stroke-width: 1; }
+.player .trim { fill: none; stroke: var(--trim); stroke-width: 2; }
+.player .skin { fill: #5b6270; }
+.player .cap { fill: var(--jersey); stroke: rgba(255, 255, 255, 0.45); stroke-width: 1; }
+.player .brim, .player .button { fill: var(--trim); }
+
+.hitter { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.4rem; }
+.portrait { flex: 0 0 4.5rem; height: 4.5rem; overflow: hidden; border-radius: 50%; border: 2px solid var(--trim);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--jersey) 55%, #3a3f4b), #1b1e26 75%); }
+.portrait .player { width: 100%; height: 100%; }
+.combo { position: relative; flex: 1; min-width: 0; }
+.combo input { margin-top: 0; }
+
+/* Each list is exactly as wide as the box above it. */
+[role=listbox] {
+  position: absolute; top: calc(100% + 0.3rem); left: 0; right: 0; z-index: 5; margin: 0; padding: 0.3rem; list-style: none;
+  max-height: min(19rem, 50vh); overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(160deg, #2c303c, #1b1e26); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); scrollbar-width: thin; scrollbar-color: #6b5522 transparent;
+  text-transform: none; letter-spacing: 0;
+}
+[role=listbox] li { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.5rem; border-radius: 8px; color: var(--text); font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+[role=listbox] li:hover, [role=listbox] li.active { background: rgba(201, 150, 44, 0.14); }
+[role=listbox] li[aria-selected="true"] .name { color: var(--gold-light); }
+[role=listbox] .player { width: 2rem; height: 2rem; flex-shrink: 0; }
+[role=listbox] .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[role=listbox] .team { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--dim); }
+[role=listbox] li.none { color: var(--dim); cursor: default; background: none; }
+
+/* The portrait steps in when picked, then breathes and waggles the bat; in the
+   list only the hitter being pointed at moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .portrait .player { animation: step-in 0.45s ease-out; }
+  .portrait .bat, [role=listbox] li:hover .bat, [role=listbox] li.active .bat { animation: waggle 1.6s ease-in-out infinite; transform-origin: 47px 45px; }
+  .portrait .glove, [role=listbox] li:hover .glove, [role=listbox] li.active .glove { animation: set 2.4s ease-in-out infinite; }
+  .portrait .head, [role=listbox] li:hover .head, [role=listbox] li.active .head { animation: breathe 3.2s ease-in-out infinite; }
+}
+@keyframes step-in { from { transform: translateY(40%); opacity: 0; } }
+@keyframes waggle { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(9deg); } }
+@keyframes breathe { 50% { transform: translateY(1px); } }
+@keyframes set { 50% { transform: translate(-3px, -3px); } }

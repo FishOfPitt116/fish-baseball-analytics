@@ -60,6 +60,25 @@ footnote). The charts from steps 2, 3 and 8 are still drawn inside those steps.
 | `01_swing_rate_by_season.R` | `three_oh_pitches.parquet` | `swing_rate_by_season.png` |
 | `05_what_moves_the_verdict.R` | `league_sensitivity.csv` | `what_moves_the_verdict.png` |
 
+## The web page
+
+`app/` is a small static page showing the step 20 answer: pick a hitter, a
+pitcher, the runners and the outs, and see whether to take or give the green
+light. It fits no model. `app/export_data.R` turns the step results into the
+page's data file and copies the page to `output/app/`.
+
+```sh
+Rscript projects/3-0-count-decisions/app/export_data.R              # results in output/
+Rscript projects/3-0-count-decisions/app/export_data.R <folder>     # results elsewhere
+python3 -m http.server -d projects/3-0-count-decisions/output/app   # then open http://localhost:8000
+node --test projects/3-0-count-decisions/app/*.test.js             # the page's JavaScript
+```
+
+The export needs step 6's `all_pitches/`, step 12's model, step 20's files and
+2025 Statcast. `app/formula.js` repeats the math in `R/decision_value.R`, and
+both are tested against `app/formula_cases.json`. The page is not hosted
+anywhere yet; check MLB's terms before publishing its per-player numbers.
+
 ## The dataset
 
 `three_oh_pitches.parquet`: one row per 3-0 pitch, which is also one row per
