@@ -109,7 +109,7 @@ function start(data) {
   }
   $("reset").addEventListener("click", () => { custom = {}; render(); });
 
-  // "Change the numbers" slides open and shut, as the bracket does on FishCFB:
+  // "Advanced" slides open and shut, as the bracket does on FishCFB:
   // from a set height, then left to size itself once it's open.
   const toggle = $("numbers_toggle");
   const panel = $("numbers_panel");
