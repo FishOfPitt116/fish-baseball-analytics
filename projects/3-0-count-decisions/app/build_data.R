@@ -64,6 +64,28 @@ build_app_data <- function(decisions, states, teams = character(), zone = NULL, 
   out
 }
 
+#' Which batters the demo app lists
+#'
+#' A batter with no earlier seasons is treated as an average hitter, which
+#' misleads for pitchers and for rookies who barely played. So the list keeps
+#' batters with history, plus those without it who saw at least `min_seen`
+#' pitches and threw fewer than they saw (a regular, not a pitcher).
+#'
+#' @param decisions As for [build_app_data()]: `batter`, `has_history`.
+#' @param pitches Statcast pitches of the season shown: `batter`, `pitcher`.
+#' @param min_seen Pitches seen for a batter without history to be listed.
+#' @return The batter IDs to list.
+site_batters <- function(decisions, pitches, min_seen = 400) {
+  batters <- decisions[!duplicated(decisions$batter), c("batter", "has_history")]
+  id <- as.character(batters$batter)
+  seen <- table(as.character(pitches$batter))[id]
+  thrown <- table(as.character(pitches$pitcher))[id]
+  seen[is.na(seen)] <- 0
+  thrown[is.na(thrown)] <- 0
+  keep <- batters$has_history | (seen >= min_seen & thrown < seen)
+  batters$batter[as.vector(keep)]
+}
+
 #' The team each player last played for
 #'
 #' @param pitches Statcast pitches: `batter` or `pitcher`, `game_date`,

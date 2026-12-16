@@ -15,7 +15,7 @@ Rscript projects/<name>/02_<step>.R                        # run one step (the s
 ```
 
 In Claude Code cloud sessions, use the **R** environment: its setup script installs R,
-tidyverse, Lahman, arrow, duckdb, devtools, testthat and baseballr, and it allows
+tidyverse, Lahman, arrow, duckdb, devtools, testthat, baseballr, xgboost and glmnet, and it allows
 `www.retrosheet.org` and `baseballsavant.mlb.com`.
 
 ## Project structure

@@ -79,6 +79,14 @@ The export needs step 6's `all_pitches/`, step 12's model, step 20's files and
 both are tested against `app/formula_cases.json`. The page is not hosted
 anywhere yet; check MLB's terms before publishing its per-player numbers.
 
+**Who's listed.** A batter with no earlier seasons is treated as an average
+hitter, which misleads for pitchers and for rookies who barely played. So the
+hitter list keeps batters with history, plus rookies who saw at least 400
+pitches in 2025 and threw fewer than they saw (`site_batters()` in
+`app/build_data.R`). That leaves out about 62 of 673: 6 pitchers and about 56
+rookies who barely played. Rookie regulars, such as Nick Kurtz, stay, marked
+"no past seasons".
+
 ## The dataset
 
 `three_oh_pitches.parquet`: one row per 3-0 pitch, which is also one row per
