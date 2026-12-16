@@ -68,8 +68,6 @@ function start(data) {
       if (document.activeElement !== input) input.value = shown(key, x.inputs[key]);
       input.classList.toggle("custom", key in custom);
     }
-    $("value_if_strike").textContent = runs(x.inputs.valueIfStrike);
-    $("value_if_ball").textContent = runs(x.inputs.valueIfBall);
   }
 
   function change(what, index) {
