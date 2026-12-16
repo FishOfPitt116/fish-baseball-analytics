@@ -106,6 +106,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .outs input:foc
 .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.2rem; align-items: end; }
 .numbers input { font-variant-numeric: tabular-nums; }
 .numbers input.custom { border-color: var(--gold); background: #3a3018; color: #f3dba0; }
+#reset { margin-top: 1.2rem; }
 button {
   font: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
   padding: 0.35rem 0.9rem; border-radius: 999px; background: transparent; color: var(--gold-light); border: 1px solid var(--gold-dark);
