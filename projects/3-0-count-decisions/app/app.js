@@ -48,11 +48,6 @@ function start(data) {
     $("history_note").textContent = "No earlier seasons for this hitter, so these numbers are close to league average.";
     $("verdict").textContent = swing ? "Green light" : "Take";
     document.querySelector(".result").dataset.verdict = swing ? "swing" : "take";
-    const unclear = x.range && x.range[0] < 0 && x.range[1] > 0;
-    $("margin").textContent =
-      `Green light is ${Math.abs(x.difference).toFixed(3)} runs ${swing ? "better" : "worse"} than taking` +
-      (x.range ? ` (likely ${runs(x.range[0])} to ${runs(x.range[1])})` : " with your numbers") +
-      (unclear ? ". Too close to call." : ".");
     $("take").textContent = runs(x.take);
     $("green_light").textContent = runs(x.greenLight);
     document.querySelector(".choice.take").classList.toggle("best", !swing);

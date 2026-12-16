@@ -82,8 +82,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, .outs input:foc
   background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tone) 28%, transparent), transparent 70%), var(--card); }
 .result[data-verdict="take"] { --tone: var(--take); }
 .result[data-verdict="swing"] { --tone: var(--swing); }
-#verdict { font-size: 2.6rem; line-height: 1.1; font-weight: 900; margin: 0; color: var(--tone); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
-#margin { margin: 0.4rem 0 1.1rem; color: #c3cbe0; font-size: 0.92rem; }
+#verdict { font-size: 2.6rem; line-height: 1.1; font-weight: 900; margin: 0 0 1.1rem; color: var(--tone); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
 .choice { border-radius: 10px; padding: 0.8rem; background: rgba(0, 0, 0, 0.25); border: 1px solid #2e323c; }
 .choice.best.take { background: var(--take-bg); border-color: var(--take); }
