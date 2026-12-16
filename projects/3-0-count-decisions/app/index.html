@@ -96,10 +96,10 @@
       </section>
 
       <div class="drawer">
-        <button type="button" id="numbers_toggle" class="drawer-head" aria-expanded="false" aria-controls="numbers_panel">
+        <button type="button" id="numbers_toggle" class="drawer-head" aria-expanded="true" aria-controls="numbers_panel">
           Advanced <span class="arrow" aria-hidden="true">&#9662;</span>
         </button>
-        <div class="drawer-panel" id="numbers_panel" inert>
+        <div class="drawer-panel" id="numbers_panel">
           <div class="drawer-body">
         <div class="numbers">
           <label>Strike Probability (%)<input id="p" type="number" min="0" max="100" step="1"></label>
@@ -107,7 +107,7 @@
           <label>Swing Value (Runs)<input id="swingValue" type="number" step="0.01"></label>
           <label>Chase Value (Runs)<input id="chaseValue" type="number" step="0.01"></label>
         </div>
-        <button type="button" id="reset">Reset</button>
+        <div class="reset-row"><button type="button" id="reset">Reset</button></div>
           </div>
         </div>
       </div>

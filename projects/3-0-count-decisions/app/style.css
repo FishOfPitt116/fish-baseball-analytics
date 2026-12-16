@@ -102,14 +102,17 @@ input:focus-visible, select:focus-visible, button:focus-visible, .outs input:foc
 .arrow { display: inline-block; transition: transform 0.3s ease; }
 [aria-expanded="true"] .arrow { transform: rotate(180deg); }
 .drawer-panel { height: 0; overflow: hidden; }
-.drawer-body { display: flow-root; padding: 0 1.1rem 1.1rem; }
+.drawer-body { display: flex; flex-direction: column; padding: 0 1.1rem; }
+.drawer-head[aria-expanded="true"] + .drawer-panel { height: auto; display: flex; flex-direction: column; flex: 1 0 auto; }
+.drawer-panel > .drawer-body { flex: 1 0 auto; }
+/* Reset sits midway between the lowest box and the bottom of the panel. */
+.reset-row { flex: 1 0 auto; display: flex; align-items: center; padding: 0.9rem 0; }
 @media (prefers-reduced-motion: no-preference) {
   .drawer-panel { transition: height 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
 }
 .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.2rem; align-items: end; }
 .numbers input { font-variant-numeric: tabular-nums; }
 .numbers input.custom { border-color: var(--gold); background: #3a3018; color: #f3dba0; }
-#reset { margin-top: 1.2rem; }
 button {
   font: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
   padding: 0.35rem 0.9rem; border-radius: 999px; background: transparent; color: var(--gold-light); border: 1px solid var(--gold-dark);
@@ -165,6 +168,8 @@ footer { margin-top: 2rem; font-size: 0.8rem; color: var(--dim); }
   #app > .column:last-child { contain: size; }
   .column:last-child > * { flex-shrink: 0; }
   .column:last-child > :last-child { flex-shrink: 1; min-height: 0; overflow-y: auto; }
+  .column:last-child > .drawer { display: flex; flex-direction: column; }
+  .drawer > * { flex-shrink: 0; }
   #app:has(#numbers_toggle[aria-expanded="true"]) .column:last-child > :last-child { flex-grow: 1; }
   .result { padding: 0.9rem 1.2rem; }
   #verdict { margin-bottom: 0.7rem; }
@@ -173,10 +178,8 @@ footer { margin-top: 2rem; font-size: 0.8rem; color: var(--dim); }
   .result .note { margin: 0.6rem 0 0; }
   .drawer { margin-top: 0.6rem; }
   .drawer-head { padding: 0.8rem 1.1rem; }
-  .drawer-body { padding-bottom: 0.8rem; }
   .numbers { gap: 0.6rem; }
   .numbers input { margin-top: 0.25rem; padding-top: 0.4rem; padding-bottom: 0.4rem; }
-  #reset { margin-top: 1rem; }
 }
 @media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
   .column:last-child > :last-child { transition: flex-grow 0.45s cubic-bezier(0.4, 0, 0.2, 1); }
