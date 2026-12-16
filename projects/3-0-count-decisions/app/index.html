@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3-0: take or swing?</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a class="wordmark" href="./">
+        <svg class="wm-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5" fill="currentColor" />
+      <path d="M6.2 3.8c3.4 4.6 3.4 11.8 0 16.4M17.8 3.8c-3.4 4.6-3.4 11.8 0 16.4" fill="none" stroke="#1b1e26" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <span class="wm-text">FishBaseball</span><span class="wm-divider"></span><span class="wm-sub">3-0 Decisions</span>
+      </a>
+    </div>
+  </nav>
+  <main>
+    <h1 class="page-title">3-0 count: take or swing?</h1>
+    <p class="page-sub">Should this hitter be told to take the pitch, or get the green light to swing at a strike?</p>
+    <p id="status" role="status">Loading…</p>
+
+    <div id="app" hidden>
+      <div class="column">
+      <h2 class="section">The situation</h2>
+      <section class="pickers">
+        <div class="field">
+          <label for="batter">Hitter</label>
+          <div class="hitter">
+            <div id="batter_portrait" class="portrait"></div>
+            <div class="combo">
+              <input id="batter" role="combobox" aria-expanded="false" aria-controls="batter_list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Type a name">
+              <ul id="batter_list" role="listbox" aria-label="Hitters" hidden></ul>
+            </div>
+          </div>
+          <span id="batter_note" class="note"></span>
+          <span id="history_note" class="note" hidden></span>
+        </div>
+
+        <div class="field">
+          <label for="pitcher">Pitcher</label>
+          <div class="hitter">
+            <div id="pitcher_portrait" class="portrait"></div>
+            <div class="combo">
+              <input id="pitcher" role="combobox" aria-expanded="false" aria-controls="pitcher_list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Type a name">
+              <ul id="pitcher_list" role="listbox" aria-label="Pitchers" hidden></ul>
+            </div>
+          </div>
+          <span id="pitcher_note" class="note"></span>
+        </div>
+
+        <div class="situation">
+          <fieldset>
+            <legend>Runners</legend>
+            <div class="diamond">
+              <label class="base second"><input type="checkbox" id="on2"><span>2nd</span></label>
+              <label class="base third"><input type="checkbox" id="on3"><span>3rd</span></label>
+              <label class="base first"><input type="checkbox" id="on1"><span>1st</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Outs</legend>
+            <div class="outs">
+              <label><input type="radio" name="outs" value="0" checked><span>0</span></label>
+              <label><input type="radio" name="outs" value="1"><span>1</span></label>
+              <label><input type="radio" name="outs" value="2"><span>2</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <label class="field">With the green light, the hitter chases like on a
+          <select id="scenario">
+            <option value="as_2_0" selected>2-0 count</option>
+            <option value="as_3_1">3-1 count</option>
+            <option value="as_3_0">3-0 count today (rarely swings)</option>
+          </select>
+        </label>
+      </section>
+
+      </div>
+
+      <div class="column">
+      <h2 class="section">The call</h2>
+      <section class="result" aria-live="polite">
+        <p id="verdict"></p>
+        <p id="margin"></p>
+        <div class="choices">
+          <div class="choice take"><h2>Auto-take</h2><p id="take"></p></div>
+          <div class="choice swing"><h2>Green light</h2><p id="green_light"></p></div>
+        </div>
+        <p class="note">Expected runs gained or lost from the 3-0 count. Higher is better.</p>
+        <p id="break_even"></p>
+      </section>
+
+      <div class="drawer">
+        <button type="button" id="numbers_toggle" class="drawer-head" aria-expanded="false" aria-controls="numbers_panel">
+          Change the numbers <span class="arrow" aria-hidden="true">&#9662;</span>
+        </button>
+        <div class="drawer-panel" id="numbers_panel" inert>
+          <div class="drawer-body">
+        <div class="numbers">
+          <label>Chance the pitch is a strike (%)<input id="p" type="number" min="0" max="100" step="1"></label>
+          <label>Chase rate on balls (%)<input id="chaseRate" type="number" min="0" max="100" step="1"></label>
+          <label>Swinging at a strike (runs)<input id="swingValue" type="number" step="0.01"></label>
+          <label>Chasing a ball (runs)<input id="chaseValue" type="number" step="0.01"></label>
+        </div>
+        <p class="note">For comparison, in this situation taking a strike is worth <b id="value_if_strike"></b> and ball four <b id="value_if_ball"></b>.</p>
+        <button type="button" id="reset">Reset</button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>These are expected runs: score and inning are ignored. What a swing is worth is a league average, from swings batters chose to take. The pitcher changes only the chance of a strike; chasing is averaged over pitchers. Players, their teams and strike chances are for 2025. The player art is a drawing, not a likeness.</p>
+      <p>Data: Statcast, from MLB Advanced Media's Baseball Savant.</p>
+    </footer>
+  </main>
+</body>
+</html>
