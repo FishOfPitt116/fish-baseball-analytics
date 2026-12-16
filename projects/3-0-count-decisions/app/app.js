@@ -34,7 +34,8 @@ function start(data) {
     paint($(`${role}_portrait`), player.team);
     $(`${role}_portrait`).innerHTML = playerSvg(role); // redrawn, so it steps in again
     const hand = player.hand === undefined ? "" : `, throws ${player.hand === 0 ? "left" : "right"}`;
-    $(`${role}_note`).textContent = teamColors(player.team).name + hand;
+    $(`${role}_note`).textContent = teamColors(player.team).name + hand +
+      (player.has_history === false ? " · no past seasons" : "");
   }
 
   function render() {
@@ -44,8 +45,6 @@ function start(data) {
 
     portrait("batter", pick.batter, batter);
     portrait("pitcher", pick.pitcher, data.pitchers[pick.pitcher] ?? { team: "" });
-    $("history_note").hidden = batter.has_history;
-    $("history_note").textContent = "No earlier seasons for this hitter, so these numbers are close to league average.";
     $("verdict").textContent = swing ? "Green light" : "Take";
     document.querySelector(".result").dataset.verdict = swing ? "swing" : "take";
     $("take").textContent = runs(x.take);
