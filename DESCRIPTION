@@ -4,7 +4,7 @@ Version: 0.1.0
 Authors@R: person("FishOfPitt116", role = c("aut", "cre"), email = "robbie.fishel6@gmail.com")
 Description: Loads Lahman, Retrosheet and Statcast data into data frames on demand.
     Downloaded data is cached locally as Parquet files, one per season.
-License: MIT + file LICENSE
+License: MIT
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1
