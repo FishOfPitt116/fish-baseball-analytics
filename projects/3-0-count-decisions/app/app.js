@@ -103,8 +103,8 @@ function start(data) {
   }
   $("reset").addEventListener("click", () => { custom = {}; render(); });
 
-  // "Advanced" slides open and shut, as the bracket does on FishCFB:
-  // from a set height, then left to size itself once it's open.
+  // "Advanced" slides open and shut from a set height, then is left to size
+  // itself once it's open.
   const toggle = $("numbers_toggle");
   const panel = $("numbers_panel");
   const isOpen = () => toggle.getAttribute("aria-expanded") === "true";

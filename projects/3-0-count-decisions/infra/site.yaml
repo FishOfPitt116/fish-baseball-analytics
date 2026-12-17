@@ -126,7 +126,7 @@ Resources:
         Statement:
           - Effect: Allow
             Principal:
-              # One per account, already there from FishCFB; not created here.
+              # One per account, so it must already exist; not created here.
               Federated: !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
             Action: sts:AssumeRoleWithWebIdentity
             Condition:
