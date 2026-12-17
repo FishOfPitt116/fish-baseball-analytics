@@ -30,6 +30,11 @@ pitches <- statcast_pitches(
   2025, cols = c("batter", "pitcher", "game_date", "game_pk", "home_team", "away_team", "inning_topbot")
 )
 decisions <- arrow::read_parquet(need[1])
+# Leave out batters with no earlier seasons unless they played regularly:
+# pitchers and rookies who barely played would show as average hitters.
+listed <- site_batters(decisions, pitches)
+cat("Batters listed:", length(listed), "of", length(unique(decisions$batter)), "\n")
+decisions <- decisions[decisions$batter %in% listed, ]
 states <- readr::read_csv(need[2], show_col_types = FALSE)
 
 # The pieces of the strike chance, for choosing a pitcher.

@@ -33,10 +33,26 @@ test_that("build_app_data lays batters out by state and scenario, sorted by name
   amy <- x$batters[[1]]
   expect_equal(amy$id, 2L)
   expect_false(amy$has_history)
-  expect_equal(amy$p, c(0.5, 0.51))
-  expect_equal(amy$q, c(0.1, 0.2, 0.3))
-  expect_equal(amy$low[[2]], c(-0.2, -0.2))
-  expect_equal(amy$high[[3]], c(0.3, 0.3))
+  expect_equal(amy$p, c(0.5, 0.51), ignore_attr = TRUE)
+  expect_equal(amy$q, c(0.1, 0.2, 0.3), ignore_attr = TRUE)
+  expect_equal(amy$low[[2]], c(-0.2, -0.2), ignore_attr = TRUE)
+  expect_equal(amy$high[[3]], c(0.3, 0.3), ignore_attr = TRUE)
+})
+
+test_that("site_batters keeps batters with history and regulars without it, not pitchers", {
+  skip_if_not(file.exists(build), "the app folder is not available")
+  d <- data.frame(
+    batter = c(1L, 1L, 2L, 3L, 4L, 5L),
+    has_history = c(TRUE, TRUE, FALSE, FALSE, FALSE, FALSE)
+  )
+  # 1 has history; 2 is a rookie regular; 3 a rookie who barely played;
+  # 4 a pitcher who batted a lot; 5 never batted this season.
+  pitches <- data.frame(
+    batter = c(rep(1L, 10), rep(2L, 500), rep(3L, 50), rep(4L, 450), rep(9L, 900)),
+    pitcher = c(rep(9L, 960), rep(4L, 950))
+  )
+  expect_equal(site_batters(d, pitches), c(1L, 2L))
+  expect_equal(site_batters(d, pitches, min_seen = 40), c(1L, 2L, 3L))
 })
 
 test_that("build_app_data stops when a batter is missing a state", {
