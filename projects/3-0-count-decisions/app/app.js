@@ -54,7 +54,7 @@ function start(data) {
     $("break_even").textContent =
       x.breakEven <= 0 ? "Swinging at a strike gains nothing here, so no chase rate makes the green light pay."
       : x.breakEven >= 1 ? "The green light pays at any chase rate."
-      : `The green light pays if the hitter chases fewer than ${(100 * x.breakEven).toFixed(0)}% of balls (here: ${(100 * x.inputs.chaseRate).toFixed(0)}%).`;
+      : `The green light pays if the hitter chases fewer than ${(100 * x.breakEven).toFixed(0)}% of balls.`;
 
     for (const key of Object.keys(PERCENT)) {
       const input = $(key);
