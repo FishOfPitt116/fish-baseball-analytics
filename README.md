@@ -1,8 +1,12 @@
 # fish-baseball-analytics
 
-R baseball analytics. Each analysis lives in its own folder under `projects/`
-and loads only the data it needs, through a small set of loader functions
-(the `fishball` package in this repo).
+R baseball analytics: a small R package, `fishball`, of data loaders for Lahman,
+Retrosheet and Statcast, and one folder per analysis under `projects/`. Each
+analysis loads only the data it needs, through the loaders.
+
+The first project, [`3-0-count-decisions`](projects/3-0-count-decisions/), asks
+whether a 3-0 count should be an automatic take. Its findings are in a separate
+write-up; the folder holds the code and an interactive take-or-swing page.
 
 ## Data loaders
 
@@ -59,16 +63,14 @@ After that, it's read from there, which takes about a second. `data/` is never
 committed. Set the `FISHBALL_DATA_DIR` environment variable to keep the cache
 somewhere else.
 
-**Statcast** comes from Baseball Savant. Each season is downloaded from Savant
-once, by a GitHub Actions workflow in the private
-[`fishbaseball-statcast`](https://github.com/FishOfPitt116/fishbaseball-statcast)
-repo, and kept there as release files; `statcast_pitches()` downloads those in
-seconds. Without access to that repo, it downloads the season from Savant
-directly instead (one request at a time, about 30-40 minutes a season, once;
-needs the `baseballr` package). Outside Claude Code cloud sessions, set
-`FISHBALL_GITHUB_TOKEN` (for example to the output of `gh auth token`) to use
-the release files. Statcast data belongs to MLB Advanced Media: never commit it
-or publish the files. Player IDs in Statcast are MLB IDs, not Retrosheet IDs.
+**Statcast** comes from Baseball Savant. `statcast_pitches()` first tries release
+files the author keeps in a private GitHub repo (`FishOfPitt116/fishbaseball-statcast`,
+seconds a season, with `FISHBALL_GITHUB_TOKEN` set to a token that can read it).
+Without access it downloads the season from Savant directly instead: one request
+at a time, about 30-40 minutes a season, once, and it needs the `baseballr`
+package. `FISHBALL_STATCAST_REPO` points the loader at a different repo of
+release files. Statcast data belongs to MLB Advanced Media: never commit it or
+publish the files. Player IDs in Statcast are MLB IDs, not Retrosheet IDs.
 
 Column descriptions:
 - Statcast: [csv-docs](https://baseballsavant.mlb.com/csv-docs).
@@ -85,7 +87,7 @@ Retrosheet player IDs (`batter`, `pitcher`, `h_bat1_id` and so on) match the
 ## Projects
 
 Each analysis is a folder under `projects/` with a README (the question, the
-steps, findings so far), numbered steps (`01_build_dataset.R`,
+layout and the steps), numbered steps (`01_build_dataset.R`,
 `02_pitch_outcome_charts.R`, ...) and a `run_all.R` that runs them in order.
 A project can also have a `figures/` folder of chart scripts, numbered for the
 step whose output they draw, which `run_all.R` runs after the steps.
@@ -118,17 +120,22 @@ automatically through `.Rprofile`. It doesn't load any data.
 
 ## Setup
 
-Needs R 4.1+ and these packages: `arrow`, `curl`, `dplyr`, `jsonlite`, `Lahman`,
-`openssl`, `readr`, `rprojroot`, `tibble`, plus `tidyverse`, `devtools` and
-`testthat` for analysis and testing, and `baseballr` to download Statcast from
-Savant directly. In Claude Code cloud sessions, the **R** environment installs them
-at startup.
+Needs R 4.1 or later. From the repo folder:
+
+```r
+install.packages(c("devtools", "tidyverse"))
+devtools::install_deps(dependencies = TRUE)  # everything in DESCRIPTION, including baseballr
+```
+
+The steps also load `tidyverse` and `pkgload`. Node.js 18 or later is needed
+only for the web page's tests.
 
 ## Tests
 
 ```sh
-Rscript -e 'devtools::test()'                                  # offline, about 10 seconds
+Rscript -e 'devtools::test()'                                  # offline, about 15 seconds
 FISHBALL_ONLINE_TESTS=true Rscript -e 'devtools::test()'       # also downloads real 2023 data
+node --test projects/3-0-count-decisions/app/*.test.js projects/3-0-count-decisions/infra/*.test.js   # the web page and its hosting
 ```
 
 ## Data credits
@@ -137,7 +144,16 @@ The information used here was obtained free of charge from and is copyrighted
 by Retrosheet. Interested parties may contact Retrosheet at
 "www.retrosheet.org".
 
-Lahman data comes from the Lahman Baseball Database, via the `Lahman` R package.
+Lahman data comes from the Lahman Baseball Database, by Sean Lahman, via the
+`Lahman` R package.
+
+Statcast data is from Baseball Savant and belongs to MLB Advanced Media. None of
+it is included in this repository, and this project isn't affiliated with or
+endorsed by MLB.
 
 Player IDs come from the [Chadwick Bureau register](https://github.com/chadwickbureau/register),
 under the Open Data Commons Attribution License.
+
+## License
+
+MIT. See `LICENSE.md`.

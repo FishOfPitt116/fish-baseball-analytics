@@ -55,8 +55,12 @@ output: `Rscript projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 | `22_swing_adjustment.R` | `swings_all_counts.parquet`, `hitter_quality.parquet`, `swing_result_values.csv` | `swing_adjustment_predictions.parquet`, `swing_adjustment_permuted.csv` |
 | `23_swing_adjustment_tests.R` | `swing_adjustment_predictions.parquet`, `swing_result_values.csv` | `swing_adjustment_tenths.csv`, `swing_adjustment_scores.csv`, `swing_adjustment_checks.csv` |
 
-Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 6 about 4, step 7 under 1, step 8 about 11. Statcast comes from
-the private release files (see the repo README); it's never committed.
+Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 6 about 4, step 7 under 1, step 8 about 11. Statcast data is never committed.
+
+**Reproducing it:** the steps read 2016-2025 Statcast through `statcast_pitches()`
+(see the repo README). Without access to the author's private release files,
+each season is downloaded from Savant directly, about 30-40 minutes a season, so
+roughly 5 to 7 hours for the ten seasons before the steps themselves start.
 
 ## Figures
 
@@ -94,8 +98,7 @@ node --test projects/3-0-count-decisions/app/*.test.js             # the page's 
 
 The export needs step 6's `all_pitches/`, step 12's model, step 20's files and
 2025 Statcast. `app/formula.js` repeats the math in `R/decision_value.R`, and
-both are tested against `app/formula_cases.json`. Check MLB's terms before
-publishing the page's per-player numbers.
+both are tested against `app/formula_cases.json`.
 
 ### Hosting
 
@@ -111,7 +114,7 @@ the stack as `WebAclArn`.
   `.github/workflows/publish-app.yml`: the tests, then `publish.sh pages`. It does
   nothing until the secret is set.
 - **The data is uploaded by hand**, because it comes from the pipeline above, which
-  GitHub can't run (private Statcast files, about 90 minutes). After the models
+  GitHub can't run (it needs Statcast data and about 90 minutes). After the models
   change, run `export_data.R`, sign in (`aws sso login`), then
   `bash projects/3-0-count-decisions/app/publish.sh data`.
 - Nothing in publishing deletes a file, and the bucket keeps old versions for 30 days.
