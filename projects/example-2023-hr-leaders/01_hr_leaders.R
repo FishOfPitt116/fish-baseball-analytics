@@ -1,13 +1,5 @@
-# Example project: 2023 home run leaders.
-#
-# Shows the usual pattern for a project in this repo:
-#   1. Load the fishball helpers (no data is loaded yet).
-#   2. Ask each loader for just the seasons and columns you need. The first
-#      run downloads and caches them; later runs read the cache.
-#   3. Analyze with ordinary tidyverse code.
-#
-# Run from anywhere inside the repository:
-#   Rscript projects/example-2023-hr-leaders/01_hr_leaders.R
+# Example project: 2023 home run leaders. Load the fishball helpers, ask each loader for just
+# the seasons and columns needed, then analyze with tidyverse code.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

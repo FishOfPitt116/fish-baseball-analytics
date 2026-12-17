@@ -1,14 +1,5 @@
-# 3-0 count decisions, step 15: the direct swing model.
-#
-# Predicts runs gained over a foul or miss, in one regression,
-# from batter and pitcher traits, the situation and the count. For each season
-# 2021-2025: the weights for other counts and the penalty are chosen on 2017 up
-# to the season before (leaving a season out, scored on its 3-0 swings), then
-# that season's 3-0 swings are predicted. Takes a while: 64 weight combinations.
-#
-# Run from anywhere in the repo, after steps 13 and 14:
-#   Rscript projects/3-0-count-decisions/15_direct_swing_model.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 15: the direct swing model, predicting runs gained over a foul or
+# miss; weights and penalty are chosen on earlier seasons for each season 2021-2025 (slow).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

@@ -1,8 +1,5 @@
-# Two made-up complete half-innings and one walk-off, with game state added.
-#   Inning 1 top: single (___ 0 -> 1__ 0), home run (1__ 0 -> ___ 0, 2 runs),
-#                 three outs.
-#   Inning 1 bottom: three straight outs.
-#   Inning 2 bottom (walk-off): home run, then the game ends.
+# Two made-up complete half-innings (single, home run, three outs; three outs) and a walk-off:
+# a home run, then the game ends.
 re_plays <- function() {
   tibble::tibble(
     gid = "TST202301010",

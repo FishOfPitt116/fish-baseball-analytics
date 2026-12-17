@@ -1,6 +1,5 @@
-# Made-up pitches: the chance of a pitch in the zone rises with p_strong, a
-# little with p_weak, and not at all with p_noise. p_copy nearly repeats
-# p_strong, and p_fickle works one way in 2017 and the other way elsewhere.
+# Made-up pitches: the chance of a zone pitch rises with p_strong, a little with p_weak, not
+# with p_noise; p_copy nearly repeats p_strong; p_fickle flips in 2017.
 compact_toy <- function(n = 6000, seed = 1) {
   set.seed(seed)
   d <- tibble::tibble(

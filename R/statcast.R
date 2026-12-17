@@ -1,14 +1,5 @@
-# Statcast pitches, 2015 onward.
-#
-# Seasons come from private release files in the fishbaseball-statcast repo,
-# which a GitHub Actions workflow there downloads from Baseball Savant once per
-# season. If those files can't be reached (someone running this code without
-# access to that repo), a season is downloaded from Savant directly instead,
-# with the same request pacing as the workflow. Either way the season is cached
-# locally like every other loader.
-#
-# Statcast data belongs to MLB Advanced Media: never commit it or publish the
-# files, only results.
+# Statcast pitches, 2015 onward, from release files in a private repo or else Baseball Savant,
+# cached like every other loader. Never commit or publish the data.
 
 statcast_first_season <- 2015L
 savant_row_cap <- 25000L
@@ -232,10 +223,8 @@ savant_fetch <- function(from, to, waits = c(30, 60, 120, 240)) {
   }
 }
 
-# Column types ---------------------------------------------------------------------
-#
-# The same as the fishbaseball-statcast workflow's, so seasons from either
-# source combine. Keep the two in step.
+# Column types: the same as the release workflow's, so seasons from either source
+# combine. Keep the two in step.
 
 statcast_char_cols <- c(
   "pitch_type", "player_name", "events", "description", "des", "game_type", "stand",

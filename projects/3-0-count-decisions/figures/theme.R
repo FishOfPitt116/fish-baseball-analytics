@@ -1,6 +1,5 @@
-# Shared by the article figures in this folder: colors, the base theme, the key
-# drawn on the footnote's row, and the numbers behind simple charts. Each figure
-# script sources this file.
+# Shared by the article figures: colors, the base theme, the key on the footnote's row, and
+# the numbers behind simple charts.
 
 # Red = took, green = swung, as in step 2's pie charts.
 take_red <- "#a8231c"
@@ -22,9 +21,8 @@ theme_figure <- function(base_size = 13) {
     )
 }
 
-# Adds a shaded-swatch key at the bottom right, on the same row as the chart's
-# footnote (its caption), so it stays there at any image size. Returns a gtable:
-# save it with ggsave(), or draw it with grid::grid.draw().
+# Adds a shaded-swatch key at the bottom right, on the footnote's row so it stays there at any
+# image size. Returns a gtable: ggsave() it or grid::grid.draw() it.
 add_footnote_key <- function(plot, label, fill, alpha = 0.25) {
   table <- ggplot2::ggplotGrob(plot)
   caption <- table$layout[table$layout$name == "caption", ]

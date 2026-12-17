@@ -1,12 +1,5 @@
-# 3-0 count decisions, step 2: pie charts of what happens on the 3-0 pitch.
-#
-#   1. Took vs swung
-#   2. Result of the 3-0 pitch when the batter took it
-#   3. Result of the 3-0 pitch when the batter swung
-#
-# Reads output/three_oh_pitches.parquet (built by step 1) and writes three PNGs
-# to output/. Run from anywhere in the repo:
-#   Rscript projects/3-0-count-decisions/02_pitch_outcome_charts.R
+# 3-0 count decisions, step 2: pie charts of what happens on the 3-0 pitch (took vs swung, and
+# the result of each), as three PNGs.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))
@@ -18,9 +11,8 @@ if (!file.exists(data_path)) {
 }
 three_oh <- arrow::read_parquet(data_path)
 
-# Red = took, green = swung. Each breakdown uses shades of its decision's color.
-# The red is darker than the green so the pair stays distinct for colorblind
-# readers, and the key names every shade.
+# Red = took, green = swung, each breakdown in shades of its color; the red is darker so the
+# pair stays distinct for colorblind readers.
 take_red <- "#a8231c"
 swing_green <- "#4cc469"
 
@@ -36,9 +28,8 @@ pie_chart <- function(counts, fills, title) {
       outside = share < 0.05,
       text_col = if_else(group %in% names(fills)[fills_dark(fills)], "white", "#191919")
     )
-  # The white gaps between slices are drawn as straight lines from the center
-  # out, with flat ends, so none of them pokes past the center point (slice
-  # outlines would, where their corners meet there).
+  # The white gaps are straight lines from the center with flat ends, so none pokes past the
+  # center (slice outlines would, where their corners meet).
   dividers <- tibble(y = 1 - c(0, head(counts$end, -1)))
   ggplot(counts, aes(x = 1, y = share, fill = group)) +
     geom_col(width = 1, colour = NA) +

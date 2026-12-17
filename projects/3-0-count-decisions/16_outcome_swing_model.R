@@ -1,14 +1,5 @@
-# 3-0 count decisions, step 16: the outcome swing model.
-#
-# Predicts the chance of each result, then priced by base-out state,
-# from batter and pitcher traits, the situation and the count. For each season
-# 2021-2025: the weights for other counts and the penalty are chosen on 2017 up
-# to the season before (leaving a season out, scored on its 3-0 swings), then
-# that season's 3-0 swings are predicted. Takes a while: 64 weight combinations.
-#
-# Run from anywhere in the repo, after steps 13 and 14:
-#   Rscript projects/3-0-count-decisions/16_outcome_swing_model.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 16: the outcome swing model, predicting the chance of each result,
+# priced by state; chosen and tested as in step 15 (slow: 64 weight combinations).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

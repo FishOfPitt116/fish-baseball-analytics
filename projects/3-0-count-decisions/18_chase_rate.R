@@ -1,17 +1,5 @@
-# 3-0 count decisions, step 18: how often each batter might chase with a green light.
-#
-# q can't be measured on 3-0: most batters are told to take. Instead, how much
-# more or less than the league a batter chases is measured in other counts, each
-# weighted, and the level is set separately. The weights are the ones that best
-# predict a batter's chase rate the next season on 2-0 and 3-1, the other counts
-# where they're well ahead.
-#
-# For each season 2021-2025 the weights are chosen on earlier seasons only. 3-0
-# is used only as a check on the ordering.
-#
-# Run from anywhere in the repo, after step 6:
-#   Rscript projects/3-0-count-decisions/18_chase_rate.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 18: how often each batter might chase with a green light, measured
+# in other counts, since q can't be measured on 3-0 (weights chosen on earlier seasons).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

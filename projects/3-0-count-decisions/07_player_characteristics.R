@@ -1,19 +1,5 @@
-# 3-0 count decisions, step 7: pitcher and batter characteristics.
-#
-# For the zone model: measurable traits of each pitcher (zone rate, walk rate,
-# velocity, ...) and batter (chase rate, contact rate, zone height, ...) that
-# say WHY players differ, not only who they are.
-#
-# Each season's values come only from the player's EARLIER seasons (the previous
-# three), shrunk toward the league average by how many pitches they rest on, so
-# they never include the pitch being predicted. The first season (2016) has no
-# earlier data, so it gets no rows. A player with no history gets the league
-# average and `has_history = FALSE`.
-#
-# Run from anywhere in the repo, after step 6:
-#   Rscript projects/3-0-count-decisions/07_player_characteristics.R
-# Writes output/pitcher_characteristics.parquet and
-# output/batter_characteristics.parquet (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 7: pitcher and batter characteristics for the zone model, each
+# season's from the player's earlier seasons (up to three), shrunk toward the league average.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))
@@ -69,9 +55,8 @@ coverage <- pitch_ids |>
 cat("\n3-0 pitches since 2017 where the pitcher / the batter has earlier history:",
     round(mean(coverage$pitcher_history), 3), "/", round(mean(coverage$batter_history), 3), "\n")
 
-# Does the past predict the present? Correlation between a player's characteristic
-# from earlier seasons and the same characteristic that season (raw), for players
-# with at least 300 qualifying pitches that season.
+# Does the past predict the present? Correlation of each characteristic (earlier seasons
+# against that season, raw), for players with at least 300 qualifying pitches that season.
 stability <- function(role, names_) {
   now <- stats[[role]]
   map(names_, function(name) {

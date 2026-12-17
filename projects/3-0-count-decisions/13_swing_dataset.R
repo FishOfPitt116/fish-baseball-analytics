@@ -1,17 +1,5 @@
-# 3-0 count decisions, step 13: swings to learn S from, and what results are worth.
-#
-# S is the value of swinging at a pitch in the zone. 3-0 swings are few, so
-# this also keeps swings at strikes from counts that might stand in for them:
-# 3-1, 2-0, 2-1, 1-0, 0-0 and 3-2. Only a swing's result carries over, priced
-# as if it had happened on 3-0:
-#   - a foul or miss moves the count to 3-1;
-#   - anything put in play is worth the average of what balls in play of that
-#     kind produced from that base-out state (all counts, ten-season table).
-# Bunts and pitchouts are left out.
-#
-# Run from anywhere in the repo, after step 3:
-#   Rscript projects/3-0-count-decisions/13_swing_dataset.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 13: swings at strikes from counts that can stand in for 3-0 (S is
+# a swing's value), with only the result carried over, priced as on 3-0.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

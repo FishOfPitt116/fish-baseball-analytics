@@ -1,28 +1,5 @@
-# 3-0 count decisions, step 21: swings at strikes in every count, and a quality
-# score for every hitter.
-#
-# Step 13 kept seven counts. This keeps swings at strikes from all twelve, with
-# the batter's traits (step 14, from earlier seasons only), the result and what
-# the result is worth on 3-0 in its state (step 13's prices).
-#
-# For scoring later it also keeps `value_expected`: a ball in play's worth from
-# its expected wOBA (exit velocity and launch angle) rather than what happened,
-# a less noisy target. A foul or miss is worth the same either way.
-#
-# Pitchers batting are flagged: fewer than 150 plate appearances in a season by
-# someone who threw 100 or more pitches that season. (Two-way players like Ohtani
-# bat far more than that.)
-#
-# Whoever pitched and never had a full season of plate appearances in the three
-# seasons before (`b_was_pitcher`) is also an input, because most pitchers have
-# almost no earlier swings for their traits to be measured on.
-#
-# The score (see hitter_quality()) is fitted here on every season, to describe
-# the spread; step 22 refits it on earlier seasons only, for the tests.
-#
-# Run from anywhere in the repo, after steps 6, 13 and 14:
-#   Rscript projects/3-0-count-decisions/21_hitter_quality.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 21: swings at strikes in every count and a quality score for each
+# hitter (definitions in the README).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

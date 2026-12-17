@@ -1,18 +1,5 @@
-# 3-0 count decisions, step 19: a chase rate for every batter.
-#
-# The chance a batter swings at a pitch outside the zone, on the premise that a
-# 3-0 green light looks like batting at 2-0 or 3-1. For each season 2021-2025,
-# fit on the seasons before it and score that season's 2-0 and 3-1 balls,
-# against:
-#   league      the previous season's chase rate in that count
-#   step 18     that rate times the batter's chase ratio
-# The model is used only if it clearly beats step 18. Either way, every 2025
-# batter gets a rate at 2-0 and at 3-1, averaged over the same sample of 2025
-# 3-0 pitchers and situations, so batters compare.
-#
-# Run from anywhere in the repo, after steps 6, 7 and 18:
-#   Rscript projects/3-0-count-decisions/19_chase_model.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 19: a chase rate for every batter at 2-0 and 3-1, from a model
+# used only if it clearly beats step 18's ratio when tested on 2021-2025.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

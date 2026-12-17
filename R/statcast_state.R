@@ -1,7 +1,5 @@
-# Game state for Statcast pitches: the same columns the Retrosheet helpers
-# add (base-out state, count, runs to the end of the inning, whether the
-# half-inning finished), so re_count_matrix() and add_pitch_run_values() work on
-# Statcast pitches unchanged.
+# Game state for Statcast pitches: the columns the Retrosheet helpers add, so
+# re_count_matrix() and add_pitch_run_values() work on Statcast pitches unchanged.
 
 #' Columns needed for statcast_game_state()
 #'
@@ -100,15 +98,8 @@ statcast_game_state <- function(pitches) {
     inning_runs = dplyr::last(.data$end_score) - .data$start_score,
     .by = c("game_pk", "inning", "inning_topbot")
   )
-  # A half-inning that isn't the game's last always reached three outs. For the
-  # game's last:
-  # - a bottom half the home team started level or behind and won is a
-  #   walk-off: incomplete;
-  # - a top half of the 9th or later with the home team ahead, or a bottom half
-  #   with the home team behind, ended the game normally: complete (its last
-  #   play may be a hit with a runner thrown out);
-  # - otherwise (shortened or stopped games, extra-inning losses at home), it's
-  #   complete if its last plate appearance made the third out.
+  # Only a game's last half-inning can be incomplete: a walk-off is; if the game was cut
+  # short, it's complete when its last plate appearance made the third out.
   game_last <- p[p$last_of_half, c("game_pk", "at_bat_number", "inning", "inning_topbot", "outs_when_up",
                                    "events", "start_score", "final_home", "final_away")]
   game_last <- dplyr::slice_max(game_last, .data$at_bat_number, n = 1, by = "game_pk")

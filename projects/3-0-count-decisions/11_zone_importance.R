@@ -1,20 +1,5 @@
-# 3-0 count decisions, step 11: what does the full zone model rely on?
-#
-# The model is step 8's penalized regression on 3-0 pitches with the pitcher's
-# and batter's characteristics, the situation and handedness. It is fit on
-# 2017-2022 (penalty chosen on 2023) and examined on the 2024-2025 pitches:
-#
-#   - Shuffle a group of inputs, or one input, and see how much worse it predicts.
-#   - Refit without each group and compare.
-#   - Move each trait from its 10th to its 90th percentile and see how the
-#     predicted chance changes.
-#
-# This describes the model. It isn't used to choose inputs: that would use the
-# test pitches.
-#
-# Run from anywhere in the repo, after steps 6 and 7:
-#   Rscript projects/3-0-count-decisions/11_zone_importance.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 11: what does the full zone model rely on? Fit on 2017-2022,
+# examined on 2024-2025 by shuffling inputs, refitting without them and moving traits.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

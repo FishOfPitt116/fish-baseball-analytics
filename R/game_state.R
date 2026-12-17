@@ -1,9 +1,5 @@
-# Game state: the base-out situation around each play, and the runs scored
-# from each play to the end of its half-inning.
-#
-# These are the building blocks for run expectancy: the run expectancy matrix
-# is the average of `runs_roi` for each `state_pre`, over complete innings.
-# They work on Retrosheet play-by-play from retro_plays().
+# Game state: the base-out situation around each play, and the runs from each play to the end
+# of its half-inning, the building blocks for run expectancy.
 
 #' Columns needed for the game-state helpers
 #'

@@ -1,23 +1,5 @@
-# 3-0 count decisions, step 22: held-out predictions of a swing's value, with and
-# without a hitter adjustment.
-#
-# For each test season 2018-2025, everything is fitted on the seasons before it
-# (2017 on), then every swing at a strike in the test season, in every count, is
-# predicted two ways:
-#   - the league: that count's result rates, priced by the swing's base-out state;
-#   - adjusted: the same rates moved by the hitter's quality (see
-#     fit_swing_adjustment()), priced the same way.
-# Prices are step 13's: a result's worth on a 3-0 pitch in that state, so every
-# count is judged on one scale. The league baseline uses each count's own rates,
-# so the comparison is about the hitter, not the count.
-#
-# Also written: how much the adjustment moves S when the hitters are shuffled
-# (the quality scores permuted among batter-seasons in the training swings, then
-# refit). It should collapse to about zero.
-#
-# Run from anywhere in the repo, after steps 13 and 21:
-#   Rscript projects/3-0-count-decisions/22_swing_adjustment.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 22: held-out predictions of a swing's value, league against
+# hitter-adjusted, for test seasons 2018-2025, plus a shuffled-hitters check.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

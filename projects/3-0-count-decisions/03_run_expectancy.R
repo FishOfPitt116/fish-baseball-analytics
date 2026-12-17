@@ -1,23 +1,5 @@
-# 3-0 count decisions, step 3: run expectancy and the value of the 3-0 pitch.
-#
-# Every 2016-2025 regular-season Statcast pitch gets a base-out state and a
-# count (statcast_game_state()), and the count-aware matrix gives expected runs
-# to the end of the inning for each of the 288 combinations, one matrix per
-# season. Its 0-0 column is the usual 24-state base-out matrix (expected runs
-# from the start of a plate appearance). Each 3-0 pitch from step 1 is then
-# valued on its own:
-#   re_pre    - expected runs at 3-0, with the bases and outs when it was thrown
-#   re_post   - expected runs after it: 3-1 (a strike or foul), or the next
-#               batter at 0-0 after a walk, hit by pitch or ball in play
-#   run_value - runs the pitch added: re_post - re_pre (+ runs, if it ended
-#               the plate appearance)
-# Each pitch is valued with its own season's matrix.
-#
-# Run from anywhere in the repo (after step 1):
-#   Rscript projects/3-0-count-decisions/03_run_expectancy.R
-# Writes to output/: re_count_matrix_by_season.parquet,
-# re_count_matrix_2016_2025.parquet, three_oh_pitch_values.parquet,
-# re_matrix_2016_2025.png, re_by_count.png and three_oh_value_by_state.png.
+# 3-0 count decisions, step 3: run expectancy (a base-out by count matrix per season) and each
+# 3-0 pitch's value: re_post - re_pre, plus runs if it ended the plate appearance.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))
@@ -31,9 +13,8 @@ if (!file.exists(dataset_path)) {
 
 # Count-aware matrices -----------------------------------------------------------
 
-# Built from every regular-season pitch, not just 3-0 ones: the matrix is the
-# league-wide baseline the 3-0 pitches are measured against. One season at a
-# time, so only one season of pitches is in memory.
+# Built from every regular-season pitch, not just 3-0 ones, as the league-wide baseline; one
+# season at a time to keep memory down.
 re_by_season <- map(seasons, function(season) {
   statcast_pitches(season, cols = statcast_state_columns) |>
     statcast_game_state() |>

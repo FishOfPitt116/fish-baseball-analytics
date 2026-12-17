@@ -1,20 +1,5 @@
-# 3-0 count decisions, step 12: the final zone model.
-#
-# A penalized regression on 3-0 pitches with the pitcher's and batter's
-# characteristics, the situation and handedness (step 9: other counts add
-# nothing; step 8: the fancier models are no better).
-#
-#   1. Rolling test: for each season 2021-2025, fit on the seasons before it
-#      (from 2017) and score it. These scores are the model's accuracy.
-#   2. Fit on every season, 2017-2025, and save it for zone_chance().
-#   3. A table of the chance for 2025 pitchers and batters, bases empty, nobody
-#      out in the first inning.
-#
-# There is no 2026 data yet, so the final fit itself has no unseen season.
-#
-# Run from anywhere in the repo, after steps 6 and 7:
-#   Rscript projects/3-0-count-decisions/12_final_zone_model.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 12: the final zone model, a penalized regression on 3-0 pitches,
+# scored by a rolling test for 2021-2025, then fit on every season for zone_chance().
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

@@ -1,23 +1,5 @@
-# 3-0 count decisions, step 5: the first answer, from league averages.
-#
-#   green light = p * S + (1 - p) * [q * C + (1 - q) * value_if_ball]
-#   take        = p * value_if_strike + (1 - p) * value_if_ball
-#   difference  = green light - take   (positive favors the green light)
-#
-#   p   share of 3-0 pitches in the strike zone
-#   S   a swing at a strike, from the results of 3-0 swings
-#   q   chase rate; a green light is taken to mean chasing as on 2-0
-#   C   a chase, from the results of 3-0 chases
-#
-# 1. The league answer at several chase rates, and by base-out state.
-# 2. Which input the answer leans on: each takes every player's value, one input
-#    at a time. Players are measured over more counts than 3-0, where each has
-#    only a handful of pitches, and the luck of small samples is taken out of
-#    the spread (player_values()). The game situation takes every 3-0 pitch's.
-#
-# Run from anywhere in the repo, after step 3:
-#   Rscript projects/3-0-count-decisions/05_league_average_decision.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 5: the first answer from league averages, by chase rate and base-
+# out state, and which input it leans on (formulas in the README).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

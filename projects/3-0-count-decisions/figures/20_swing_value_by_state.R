@@ -1,10 +1,5 @@
-# Article figure: the league-average value of swinging at a 3-0 strike (S) in
-# each of the 24 base-out states.
-#
-# The prefix says which step's data it draws: output/green_light_states.csv,
-# built by step 20 (S is the strike's value plus the gain from swinging).
-# Writes output/figures/swing_value_by_state.png.
-#   Rscript projects/3-0-count-decisions/figures/20_swing_value_by_state.R
+# Article figure: the league-average value of swinging at a 3-0 strike (S) in each base-out
+# state, from step 20's data. Writes output/figures/swing_value_by_state.png.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

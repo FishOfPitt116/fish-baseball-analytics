@@ -1,24 +1,5 @@
-# 3-0 count decisions, step 8: which zone model predicts best?
-#
-# The chance a 3-0 pitch is in the strike zone is the shared first stage of the
-# auto-take and green-light questions. This step fits several kinds of model to
-# it and scores them on 3-0 pitches the models haven't seen:
-#
-#   Train 2017-2022 (2016 has no earlier seasons for the characteristics),
-#   validation 2023 (early stopping, penalties, picking depth and the winner),
-#   test 2024-2025 (scored once, at the end).
-#
-# Models: boosted trees (xgboost), a mixed model with random effects for each
-# pitcher and batter (mgcv::bam, empirical Bayes), a penalized regression
-# (glmnet) and a plain logistic regression on a short list of inputs.
-# Two training sets: every count (with the count as an input, read off at 3-0)
-# or 3-0 pitches only. Two tracks: the pitcher's and batter's characteristics
-# only, or also each player's identity.
-# Baselines to beat: the overall 3-0 zone rate, and the count alone.
-#
-# Run from anywhere in the repo, after steps 6 and 7:
-#   Rscript projects/3-0-count-decisions/08_zone_model_comparison.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 8: which zone model predicts best? Several kinds scored on unseen
+# 3-0 pitches: train 2017-2022, validate 2023, test 2024-2025 (scored once, at the end).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

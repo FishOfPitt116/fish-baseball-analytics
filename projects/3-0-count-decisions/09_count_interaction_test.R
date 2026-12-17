@@ -1,17 +1,5 @@
-# 3-0 count decisions, step 9: do other counts' pitches help, once trait
-# effects may differ by count?
-#
-# Step 8 found the linear models did much worse fit on every count than on 3-0
-# pitches alone, but those gave each trait one effect for every count. Here the
-# pooled model may give the pitcher's and batter's traits and handedness a
-# different effect at 3-0, or one that changes with the balls and strikes.
-# Every candidate is the same penalized regression (glmnet), with the same
-# splits as step 8: train 2017-2022, penalty chosen on 2023, test 2024-2025.
-# The test seasons were already used by step 8, so this is a second look at them.
-#
-# Run from anywhere in the repo, after steps 6 and 7:
-#   Rscript projects/3-0-count-decisions/09_count_interaction_test.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 9: do other counts' pitches help once trait effects may differ by
+# count? Same penalized regression and splits as step 8 (a second look at its test seasons).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))
