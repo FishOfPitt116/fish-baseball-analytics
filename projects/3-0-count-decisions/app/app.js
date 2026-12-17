@@ -52,7 +52,7 @@ function start(data) {
     document.querySelector(".choice.take").classList.toggle("best", !swing);
     document.querySelector(".choice.swing").classList.toggle("best", swing);
     $("break_even").textContent =
-      x.breakEven <= 0 ? "Swinging at a strike gains nothing here, so no chase rate makes the green light pay."
+      x.breakEven <= 0 ? "No chase rate makes the green light pay."
       : x.breakEven >= 1 ? "The green light pays at any chase rate."
       : `The green light pays if the hitter chases fewer than ${(100 * x.breakEven).toFixed(0)}% of balls.`;
 
