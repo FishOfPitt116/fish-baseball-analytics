@@ -1,14 +1,5 @@
-# Runs every step of this project in order: each numbered script (01_*.R,
-# 02_*.R, ...) in this folder, from the first to the last. A new step only
-# needs the next number; nothing here changes. Then the numbered figure scripts
-# in figures/, if the project has any.
-#
-# Run from anywhere in the repo:
-#   Rscript projects/<project>/run_all.R        # every step
-#   Rscript projects/<project>/run_all.R 5      # step 5 and everything after it
-# Starting later reuses what the earlier steps already wrote to output/, so give
-# the first step you added or changed.
-# Each step can also be run on its own once the steps before it have run.
+# Runs each numbered step in this folder in order, then figures/'s numbered scripts. `Rscript
+# projects/<project>/run_all.R 5` starts at step 5, reusing earlier output.
 
 # This script's folder, whether it's run with Rscript or source()d in RStudio.
 project_dir <- local({

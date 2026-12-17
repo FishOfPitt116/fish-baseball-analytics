@@ -1,7 +1,5 @@
-# What a swing produces and what each result is worth on a 3-0 pitch.
-#
-# A swing at any count can stand in for a 3-0 swing: only its result carries
-# over, priced as if it had happened on 3-0.
+# What a swing produces and what each result is worth on a 3-0 pitch: a swing at any count can
+# stand in, with only its result carried over, priced as on 3-0.
 
 #' The results a swing is sorted into
 #'

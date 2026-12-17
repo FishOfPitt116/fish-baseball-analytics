@@ -1,9 +1,5 @@
-# Article figure: does a swing's worth move with the hitter's quality, as the
-# adjustment predicts?
-#
-# The prefix says which step's data it draws: output/swing_adjustment_tenths.csv,
-# built by step 23. Writes output/figures/swing_value_by_hitter_tenth.png.
-#   Rscript projects/3-0-count-decisions/figures/23_swing_value_by_hitter_tenth.R
+# Article figure: does a swing's worth move with the hitter's quality, as the adjustment
+# predicts? From step 23's data; writes output/figures/swing_value_by_hitter_tenth.png.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

@@ -1,11 +1,5 @@
-# Fitting and predicting the zone model: the chance a pitch is in the strike
-# zone, from the count, the game situation, the pitcher and the batter.
-#
-# Four kinds of model share one interface (fit_zone_model() and predict_zone())
-# so they can be scored against each other on the same pitches. They differ in
-# how they use the inputs: boosted trees (xgboost), a mixed model with random
-# effects for pitchers and batters (mgcv::bam, an empirical-Bayes fit), a
-# penalized regression (glmnet) and a plain logistic regression.
+# Fitting and predicting the zone model (the chance a pitch is in the strike zone), with four
+# kinds of model on one interface: xgboost, mgcv::bam, glmnet and logistic regression.
 
 zone_feature_groups <- c("count", "situation", "hand", "pitcher", "batter")
 

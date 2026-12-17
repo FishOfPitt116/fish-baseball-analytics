@@ -1,7 +1,5 @@
-# Player IDs across data sources, from the Chadwick Bureau's register
-# (https://github.com/chadwickbureau/register, Open Data Commons Attribution
-# License). Statcast uses MLB IDs; Retrosheet and Lahman use Retrosheet IDs;
-# this links them, and gives names for MLB IDs.
+# Player IDs from the Chadwick Bureau register (https://github.com/chadwickbureau/register,
+# Open Data Commons Attribution License): links MLB, Retrosheet and Lahman IDs, with names.
 
 chadwick_base_url <- "https://raw.githubusercontent.com/chadwickbureau/register/master/data"
 

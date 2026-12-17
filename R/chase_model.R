@@ -1,9 +1,5 @@
-# The chance a batter swings at a pitch outside the zone, on the premise that a
-# 3-0 green light looks like batting at 2-0 or 3-1.
-#
-# An elastic net logistic regression on the batter's and pitcher's traits, the
-# situation and the count. Other counts can join with less weight. Each count
-# has its own level (not penalized), so predictions are read off at 2-0 or 3-1.
+# The chance a batter swings at a ball, taking a 3-0 green light to look like batting at 2-0
+# or 3-1 (elastic net; each count has its own unpenalized level).
 
 chase_count_groups <- list(
   earlier = c("0-0", "1-0", "2-1"), full = "3-2", other = c("0-1", "0-2", "1-1", "1-2", "2-2")

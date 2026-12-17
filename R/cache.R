@@ -1,9 +1,5 @@
-# Local Parquet cache.
-#
-# Every loader stores its downloaded data through these functions, one Parquet
-# file per data set and season. They are the only code that knows where the
-# data lives, so a remote store (for example, a cloud bucket for Statcast) can
-# be added here later without changing any loader.
+# Local Parquet cache: the only code that knows where data lives, so a remote store could be
+# added here later without changing any loader.
 
 #' Folder where downloaded data is cached
 #'

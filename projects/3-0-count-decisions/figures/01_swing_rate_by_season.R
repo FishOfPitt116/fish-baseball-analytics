@@ -1,8 +1,5 @@
-# Article figure: how often hitters swing at the 3-0 pitch, by season.
-#
-# The prefix says which step's data it draws: output/three_oh_pitches.parquet,
-# built by step 1. Writes output/figures/swing_rate_by_season.png.
-#   Rscript projects/3-0-count-decisions/figures/01_swing_rate_by_season.R
+# Article figure: how often hitters swing at the 3-0 pitch, by season, from step 1's data.
+# Writes output/figures/swing_rate_by_season.png.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

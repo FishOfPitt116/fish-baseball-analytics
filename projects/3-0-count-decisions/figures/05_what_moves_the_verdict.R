@@ -1,8 +1,5 @@
-# Article figure: which input the league-average take-or-swing answer leans on.
-#
-# The prefix says which step's data it draws: output/league_sensitivity.csv,
-# built by step 5. Writes output/figures/what_moves_the_verdict.png.
-#   Rscript projects/3-0-count-decisions/figures/05_what_moves_the_verdict.R
+# Article figure: which input the league-average take-or-swing answer leans on, from step 5's
+# data. Writes output/figures/what_moves_the_verdict.png.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

@@ -1,7 +1,5 @@
-# Lahman database, from the CRAN `Lahman` package.
-#
-# The package already loads each table only when it's used and the whole
-# database is a few MB, so these functions don't use the Parquet cache.
+# Lahman database, from the CRAN `Lahman` package. It loads each table when used and is a few
+# MB, so these functions don't use the Parquet cache.
 
 #' List the Lahman tables
 #'

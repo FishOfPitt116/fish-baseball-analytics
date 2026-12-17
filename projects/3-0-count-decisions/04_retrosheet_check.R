@@ -1,20 +1,5 @@
-# 3-0 count decisions, step 4: check the Statcast results against Retrosheet.
-#
-# Retrosheet records every pitch of every plate appearance too (as a pitch
-# string, without location or type), so it's an independent record of the
-# same 3-0 pitches. This step builds the Retrosheet version of steps 1 and 3
-# and compares:
-#   1. The 3-0 pitches themselves, matched one by one on date, batter, pitcher,
-#      inning and outs (Retrosheet IDs from the Chadwick register): how many
-#      match, and whether the two sources agree on swing or take and on the
-#      result.
-#   2. The count-aware run expectancy matrices.
-#   3. The runs added by taking and swinging.
-#
-# Run from anywhere in the repo (after steps 1 and 3):
-#   Rscript projects/3-0-count-decisions/04_retrosheet_check.R
-# Writes output/retrosheet_match.parquet: one row per 3-0 pitch in either
-# source, with each source's swing/take and result.
+# 3-0 count decisions, step 4: check the Statcast results against Retrosheet's independent
+# record of the same pitches (matches, run expectancy matrices, runs added).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

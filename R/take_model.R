@@ -1,10 +1,5 @@
-# Helpers for valuing what happens when a batter takes a 3-0 pitch.
-#
-# A taken 3-0 pitch ends one of two ways: a ball (ball four, so a walk) or a
-# called strike (the count goes to 3-1). Both are worth a fixed number of runs
-# in a given base-out state, so what a take is worth comes down to the
-# chance the pitch is a strike, from zone_chance(). These helpers value the
-# two outcomes.
+# Helpers for valuing a 3-0 take: a ball (walk) or a called strike (3-1), each worth a fixed
+# number of runs in a base-out state, so it hinges on the chance of a strike.
 
 #' Where the runners are after a walk
 #'

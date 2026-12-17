@@ -1,13 +1,5 @@
-# Count-aware run expectancy: one row per pitch, the expected runs from each
-# base-out state *and* count, and the runs each pitch added or cost.
-#
-# Retrosheet has one row per play, not per pitch, but each play's `pitches`
-# string lists every pitch of the plate appearance so far. A play that happens
-# during a plate appearance (a stolen base, a wild pitch) gets its own row, and
-# the batter's later row repeats that row's pitches, then a ".", then the rest.
-# So the pitches *new* in a row are the ones after the earlier row's part, and
-# they were thrown with that row's base-out state. (A "." alone doesn't mean
-# there was an earlier row: from 2023, strings have them without one.)
+# Count-aware run expectancy: one row per pitch, with the expected runs from each base-out
+# state and count, and the runs each pitch added (see expand_pitches()).
 
 #' The 12 ball-strike counts, in order
 #'
@@ -90,6 +82,13 @@ pitch_result <- function(code) {
 #'
 #' Pickoff throws, catcher markers and "no pitch" codes are skipped. Plays with
 #' an unknown pitch (`U`, `?`) or a count that doesn't add up are left out.
+#'
+#' A play during a plate appearance (a stolen base, a wild pitch) gets its own
+#' row, and the batter's later row repeats that row's pitches, then a `.`, then
+#' the rest. So the pitches *new* in a row are the ones after the earlier row's
+#' part, and they were thrown with that row's base-out state. (A `.` alone
+#' doesn't mean there was an earlier row: from 2023, strings have them without
+#' one.)
 #'
 #' Call [add_base_out_state()] and [add_runs_rest_of_inning()] first, on whole
 #' seasons.

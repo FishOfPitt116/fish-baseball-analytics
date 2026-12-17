@@ -1,10 +1,5 @@
-# A made-up half-inning, top of the 1st, in play order:
-#   pn 1: single, runner to first                      0 outs
-#   pn 2: stolen base (not a plate appearance)         runner on second
-#   pn 3: home run, 2 runs                             bases empty
-#   pn 4-6: three outs
-# and the bottom of the 1st: a walk-off isn't possible in the 1st, so make it
-# a game that ends after one out with a run (a shortened half-inning).
+# A made-up top of the 1st (single, stolen base, home run, three outs) and a bottom half that
+# ends after one out with a run, a shortened half-inning.
 half_innings <- function() {
   tibble::tibble(
     gid = "TST202301010",

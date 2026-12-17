@@ -654,6 +654,20 @@ and shifted so a typical 3-0 swinger gets zero. The chances are priced by state
 with step 13's prices. Nothing downstream (step 20, the site) changes in this
 work; that waits on this verdict.
 
+Definitions for steps 21 to 23:
+- `value_expected`: a ball in play's worth from its expected wOBA (exit velocity
+  and launch angle) instead of what happened, a less noisy target. A foul or
+  miss is worth the same either way.
+- Pitchers batting are flagged: under 150 plate appearances in a season by
+  someone who threw 100 or more pitches that season, so two-way players like
+  Ohtani count as hitters. `b_was_pitcher` (a pitcher with no full season of
+  plate appearances in the three seasons before) is also an input, since most
+  pitchers have almost no earlier swings to measure traits on.
+- Step 21 fits the quality score on every season, to describe its spread; step
+  22 refits it on earlier seasons only, for the test seasons 2018-2025.
+- Step 22's shuffle check permutes the quality scores among batter-seasons in the
+  training swings and refits; the adjustment's spread should collapse to about zero.
+
 ### Pass rule (written before step 23's tests were run)
 
 Keep the adjustment only if all four hold. How each is measured: the target is

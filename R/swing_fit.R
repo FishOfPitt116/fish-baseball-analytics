@@ -1,12 +1,5 @@
-# Models of what a swing at a strike produces, for the value of swinging on 3-0.
-#
-# Two kinds, both elastic net regressions on the batter's and pitcher's traits,
-# the situation and the count:
-# - "outcome": the chance of each result (ball in play or not, then which);
-# - "direct": the runs gained over a foul or miss, in one regression.
-# Swings from other counts can join with less weight. Each count has its own
-# level (not penalized), so they only teach how hitters differ, and predictions
-# are read off at 3-0.
+# Models of what a swing at a strike produces ("outcome": the chance of each result; "direct":
+# runs gained), elastic nets on traits, situation and count, read off at 3-0.
 
 swing_count_groups <- list(hitter = c("3-1", "2-0"), earlier = c("2-1", "1-0", "0-0"), full = "3-2")
 swing_trait_columns <- c(

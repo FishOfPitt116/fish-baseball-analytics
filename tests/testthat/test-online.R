@@ -81,10 +81,8 @@ test_that("the run expectancy matrix and run values are right for a real season"
   wide <- split(m$re, m$bases)
   expect_true(all(vapply(wide, function(x) all(diff(x) < 0), logical(1))))
 
-  # Over a complete half-inning the run values telescope to
-  # runs scored - expectancy at the start, so across a season they sum to
-  # about zero (not exactly, because some half-innings start with a runner
-  # placed on second in extra innings).
+  # Over a complete half-inning, run values telescope to runs scored minus the starting
+  # expectancy, so a season sums to about zero (extra-inning placed runners aside).
   v <- add_run_values(dplyr::filter(plays, inning_complete), m)
   expect_lt(abs(mean(dplyr::summarise(v, s = sum(re24), .by = c("gid", "inning", "top_bot"))$s)), 0.02)
 

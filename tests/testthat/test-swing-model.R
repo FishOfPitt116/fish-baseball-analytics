@@ -23,9 +23,8 @@ test_that("takes, bunts, pitchouts and interference are not swing results", {
   expect_true(all(is.na(x)))
 })
 
-# Made-up run expectancy: 3-0 is worth 0.7 and 3-1 0.6 with bases empty, nobody
-# out; a new batter with a runner on first is worth 0.9, and empty 0.5 (0 out)
-# or 0.3 (1 out).
+# Made-up run expectancy: 3-0 is worth 0.7 and 3-1 0.6 (bases empty, nobody out); a new batter
+# with a runner on first is worth 0.9, and empty 0.5 (0 out) or 0.3 (1 out).
 price_matrix <- function() {
   grid <- tidyr::expand_grid(state = base_out_states, count = count_states)
   grid$re <- 0.5

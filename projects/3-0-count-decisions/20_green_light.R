@@ -1,21 +1,5 @@
-# 3-0 count decisions, step 20: automatic take against green light, by batter.
-#
-#   difference = p * gain + (1 - p) * q * cost    (positive favors the green light)
-#   p     chance the pitch is in the zone (step 12's model)
-#   gain  swinging at a strike, less taking it
-#   q     the batter's chase rate with a green light (steps 18 and 19)
-#   cost  chasing a ball, less taking it
-# S (and so gain) is step 17's choice: the league's 3-0 result rates, priced in
-# each base-out state. C (and so cost) is priced the same way from 3-0 chases.
-#
-# q has three scenarios: as the batter chases on 3-0 today (step 18's ratio at
-# the 3-0 level), as on 2-0, and as on 3-1 (step 19).
-#
-# Ranges resample batters' 3-0 swings, so they cover gain and cost, not q or p.
-#
-# Run from anywhere in the repo, after steps 5, 12, 13, 18 and 19:
-#   Rscript projects/3-0-count-decisions/20_green_light.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 20: automatic take against green light by batter (formula and
+# chase scenarios in the README); ranges resample batters' 3-0 swings.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

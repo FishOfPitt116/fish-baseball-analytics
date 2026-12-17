@@ -1,22 +1,11 @@
-# Player characteristics for the zone model: measurable traits of each pitcher
-# and batter (a pitcher's zone rate, a batter's chase rate, ...) that explain
-# why one player's pitches differ from another's.
-#
-# Every characteristic is a mean of some value over the pitches that qualify,
-# so each one is stored as a sum and a number of pitches. That keeps seasons
-# easy to combine and to shrink toward the league average.
-#
-# A season's characteristics come only from EARLIER seasons, so they never
-# include the pitch being predicted.
+# Player characteristics for the zone model: measurable traits of each pitcher and batter,
+# stored as a sum and a pitch count, from earlier seasons only.
 
 # Statcast `description` values for a swing that missed.
 statcast_whiffs <- c("swinging_strike", "swinging_strike_blocked", "missed_bunt", "foul_tip")
 
-# Each characteristic: `value` (what is averaged) and `where` (which pitches
-# count), as expressions over the columns of the all-pitches dataset. A
-# pitch counts if `where` is true and `value` is not missing. Walk and
-# strikeout rates count plate appearances, which are the pitches that have an
-# `events` value.
+# Each characteristic: `value` (what is averaged) over the pitches where `where` is true and
+# `value` isn't missing. Walk and strikeout rates count plate appearances.
 pitcher_characteristics <- list(
   zone_rate = list(value = rlang::expr(in_strike_zone), where = rlang::expr(TRUE)),
   zone_rate_hitters = list(value = rlang::expr(in_strike_zone), where = rlang::expr(balls > strikes)),

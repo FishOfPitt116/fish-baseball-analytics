@@ -1,9 +1,5 @@
-# Run expectancy: the average runs a team scores from each base-out state to
-# the end of the inning, and the runs each play added or cost against it.
-#
-# Build the matrix once from all plays (re_matrix()), then apply it to any rows
-# you like (add_run_values()): a subset such as 3-0 plate appearances gets its
-# run values from the league-wide baseline, not from itself.
+# Run expectancy: the average runs scored from each base-out state to the end of the inning.
+# Build the matrix from all plays, then apply it to any subset of rows.
 
 #' The 24 base-out states, in matrix order
 #'

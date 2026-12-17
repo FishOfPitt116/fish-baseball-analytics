@@ -1,14 +1,5 @@
-# 3-0 count decisions, step 23: does the hitter adjustment to S work?
-#
-# Scores step 22's held-out predictions against the league baseline (the same
-# count's league result rates, priced by state), on the pass rule in the README.
-# The target is a swing's expected value, `value_expected` (step 21). Three test
-# sets, each cut into tenths of hitter quality: 2-0 and 3-1 swings, pitchers'
-# swings, 3-0 swings (pooled over seasons). Every interval resamples batters.
-#
-# Run from anywhere in the repo, after step 22:
-#   Rscript projects/3-0-count-decisions/23_swing_adjustment_tests.R
-# Writes to output/ (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 23: does the hitter adjustment to S work? Step 22's predictions
+# scored against the league baseline on the README's pass rule.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

@@ -1,7 +1,5 @@
-# Made-up pitches with every column the zone model reads. The chance of a pitch
-# in the zone rises with the pitcher's zone rate, falls with the batter's chase
-# rate, is higher at 3-0 and lower at 0-2, and has a pitcher-specific shift that
-# the characteristics don't explain (pitcher "hi" +1, "lo" -1).
+# Made-up pitches with every column the zone model reads: zone chance rises with the pitcher's
+# zone rate, falls with the batter's chase rate, and varies by count.
 fit_toy <- function(n = 6000, seed = 1, seasons = 2018:2020) {
   set.seed(seed)
   count_pre <- sample(c("0-0", "1-0", "0-2", "3-0", "3-1"), n, TRUE)

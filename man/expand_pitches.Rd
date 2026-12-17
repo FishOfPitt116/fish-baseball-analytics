@@ -41,6 +41,13 @@ the plate appearance's final play).
 Pickoff throws, catcher markers and "no pitch" codes are skipped. Plays with
 an unknown pitch (\code{U}, \verb{?}) or a count that doesn't add up are left out.
 
+A play during a plate appearance (a stolen base, a wild pitch) gets its own
+row, and the batter's later row repeats that row's pitches, then a \code{.}, then
+the rest. So the pitches \emph{new} in a row are the ones after the earlier row's
+part, and they were thrown with that row's base-out state. (A \code{.} alone
+doesn't mean there was an earlier row: from 2023, strings have them without
+one.)
+
 Call \code{\link[=add_base_out_state]{add_base_out_state()}} and \code{\link[=add_runs_rest_of_inning]{add_runs_rest_of_inning()}} first, on whole
 seasons.
 }

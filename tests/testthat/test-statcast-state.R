@@ -1,6 +1,5 @@
-# A made-up game in Statcast's layout (no real Statcast data in this repo).
-# Each plate appearance is a vector of descriptions; the count, runners, outs
-# and score are given for its first pitch, and the count advances within it.
+# A made-up game in Statcast's layout (no real data): each plate appearance is a vector of
+# descriptions, with its first pitch's count, runners, outs and score given.
 pa <- function(ab, half, desc, outs, on1 = NA, on2 = NA, on3 = NA, score, post_score = score,
                event = NA, inning = 1L, game = 1L, home_final = 0L, away_final = 0L) {
   n <- length(desc)

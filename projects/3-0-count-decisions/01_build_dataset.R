@@ -1,34 +1,13 @@
-# 3-0 count decisions, step 1: build the dataset.
-#
-# One row per 2016-2025 regular-season 3-0 pitch, from Statcast, with
-# `swung_3_0`: 0 = the batter took it, 1 = the batter swung. Each plate
-# appearance that reached 3-0 has exactly one 3-0 pitch, so this is also one
-# row per plate appearance that reached 3-0.
-#
-# Run from anywhere in the repo:
-#   Rscript projects/3-0-count-decisions/01_build_dataset.R
-# Writes output/three_oh_pitches.parquet (git-ignored; rerun to recreate).
+# 3-0 count decisions, step 1: the dataset, one row per 2016-2025 3-0 pitch (so per plate
+# appearance reaching 3-0), with `swung_3_0` (1 = swung, 0 = took).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))
 
 seasons <- 2016:2025
 
-# How the 3-0 pitch is found -------------------------------------------------
-#
-# Statcast's `balls` and `strikes` are the count before each pitch, so the 3-0
-# pitch is the one thrown with balls = 3 and strikes = 0. The shared
-# statcast_game_state() (R/statcast_state.R) adds the base-out state, the
-# count, swing or take, and the runs to the end of the inning. It needs every
-# pitch of each half-inning, so it runs on whole seasons before filtering.
-#
-# Swings: swinging strike, foul, foul tip, ball in play, and the bunt and
-# pitchout versions. Takes: ball, called strike, hit by pitch, pitchout.
-# Left out:
-# - Intentional walks (`events == "intent_walk"`). From 2023 they are four
-#   automatic balls, so they pass through 3-0.
-# - 3-0 pitches with no batter decision: automatic balls and strikes from
-#   pitch-clock violations.
+# How the 3-0 pitch is found: balls = 3, strikes = 0, on whole seasons (game state needs every
+# pitch). Intentional walks and pitch-clock automatic balls and strikes are left out.
 
 # Columns kept for each 3-0 pitch, besides the game state.
 pitch_cols <- c(

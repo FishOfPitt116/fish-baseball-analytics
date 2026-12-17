@@ -1,13 +1,5 @@
-# A made-up half-inning, top of the 1st, 3 runs:
-#  pn1 a  single on BBBCX         -> runner on 1st
-#  pn2 b  stolen base after B1>S  -> runner on 2nd (not a plate appearance)
-#  pn3 b  strikeout, B1>S.FFFS    -> 1 out
-#  pn4 c  walk on BB.BB           -> 1st and 2nd (a "." with no earlier play,
-#                                     as in 2023 and later)
-#  pn5 d  home run on X           -> 3 runs, bases empty
-#  pn6 e  "no play" row, no pitches
-#  pn7 e  ground out on CX        -> 2 outs
-#  pn8 f  strikeout on SS*S       -> 3 outs
+# A made-up top of the 1st: single, stolen base, strikeout, walk (a "." string with no earlier
+# play, as in 2023+), home run, no-play row, ground out, strikeout.
 count_plays <- function() {
   tibble::tibble(
     season = 2023L, gid = "G1", inning = 1L, top_bot = 0L, pn = 1:8,

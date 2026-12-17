@@ -1,6 +1,5 @@
-# Helpers for modelling where a pitcher throws: whether a pitch is in the
-# strike zone, from what is known before the pitch (the batter, the pitcher and
-# the game situation).
+# Helpers for modelling whether a pitch is in the strike zone, from what is known before the
+# pitch (the batter, the pitcher and the game situation).
 
 #' Is the pitch in the strike zone?
 #'

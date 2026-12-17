@@ -1,22 +1,5 @@
-# 3-0 count decisions, step 6: every pitch, for the zone model.
-#
-# The next models need to know where pitchers throw (in the strike zone or not)
-# for a given batter, pitcher and game situation. A 3-0 count has only ~70,000
-# pitches, so this step keeps every regular-season pitch of 2016-2025 (about
-# 7 million), which a model can use with the count as one of its inputs.
-#
-# One row per pitch, with what's known before the pitch (batter, pitcher,
-# count, base-out state, score, inning) and what happened (location, swing or
-# take, and the batted ball), so the swing model can use it too.
-#
-# Left out (counts printed below): intentional-walk plate appearances,
-# automatic balls and strikes, pitchouts, and pitches with no location.
-#
-# Run from anywhere in the repo:
-#   Rscript projects/3-0-count-decisions/06_build_all_pitches.R
-# Writes output/all_pitches/season=<year>.parquet, one file per season
-# (git-ignored; rerun to recreate). Read them all with
-#   arrow::open_dataset("projects/3-0-count-decisions/output/all_pitches")
+# 3-0 count decisions, step 6: every 2016-2025 regular-season pitch (about 7 million) for the
+# zone and swing models, minus unusable ones (see the README).
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))

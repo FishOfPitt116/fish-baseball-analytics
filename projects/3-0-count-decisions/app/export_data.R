@@ -1,13 +1,5 @@
-# Builds the demo app: the page plus the data it loads, from step results.
-# It fits nothing. Needs green_light_states.csv and decision_by_batter_state.parquet
-# (the green light step), the zone model and its 2025 matchups, all_pitches/, and 2025 Statcast pitches for each player's team, read
-# from the data cache beside the results folder when there is one.
-#
-# Run from the repo, optionally naming the folder holding those two files:
-#   Rscript projects/3-0-count-decisions/app/export_data.R [results folder]
-# The site goes to output/app/. To look at it:
-#   python3 -m http.server -d projects/3-0-count-decisions/output/app
-# Tests for the page's math:  node --test projects/3-0-count-decisions/app/*.test.js
+# Builds the demo app (the page plus its data) from step results; fits nothing. Rscript
+# projects/3-0-count-decisions/app/export_data.R [results folder]
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 

@@ -1,8 +1,5 @@
-# Retrosheet game logs and play-by-play.
-#
-# The information used here was obtained free of charge from and is
-# copyrighted by Retrosheet. Interested parties may contact Retrosheet at
-# "www.retrosheet.org".
+# The information used here was obtained free of charge from and is copyrighted by
+# Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".
 
 retro_base_url <- "https://www.retrosheet.org"
 
