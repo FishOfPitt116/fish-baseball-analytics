@@ -38,6 +38,9 @@ projects/3-0-count-decisions/run_all.R 9` runs step 9 onward.
 | `18_chase_rate.R` | `all_pitches/` | `batter_chase_rates.parquet`, `chase_rate_scores.csv` |
 | `19_chase_model.R` | `all_pitches/`, `batter_characteristics.parquet`, `pitcher_characteristics.parquet`, `batter_chase_rates.parquet` | `chase_model_scores.csv`, `chase_model_final.rds`, `batter_chase_estimates.parquet` and `.csv` |
 | `20_green_light.R` | steps 5, 6, 12, 13, 18 and 19's files | `green_light_states.csv`, `decision_by_batter_state.parquet`, `decision_by_batter.csv`, `decision_summary_by_state.csv`, `decision_checks.csv`, `decision_matchups_2025.parquet` |
+| `21_hitter_quality.R` | `all_pitches/`, `swing_result_values.csv`, `batter_swing_traits.parquet` | `swings_all_counts.parquet`, `hitter_quality.parquet` |
+| `22_swing_adjustment.R` | `swings_all_counts.parquet`, `hitter_quality.parquet`, `swing_result_values.csv` | `swing_adjustment_predictions.parquet`, `swing_adjustment_permuted.csv` |
+| `23_swing_adjustment_tests.R` | `swing_adjustment_predictions.parquet`, `swing_result_values.csv` | `swing_adjustment_tenths.csv`, `swing_adjustment_scores.csv`, `swing_adjustment_checks.csv` |
 
 Steps 1 and 3 take about 5 minutes each, step 4 about 2, step 6 about 4, step 7 under 1, step 8 about 11. Statcast comes from
 the private release files (see the repo README); it's never committed.
@@ -59,6 +62,7 @@ footnote). The charts from steps 2, 3 and 8 are still drawn inside those steps.
 |---|---|---|
 | `01_swing_rate_by_season.R` | `three_oh_pitches.parquet` | `swing_rate_by_season.png` |
 | `05_what_moves_the_verdict.R` | `league_sensitivity.csv` | `what_moves_the_verdict.png` |
+| `23_swing_value_by_hitter_tenth.R` | `swing_adjustment_tenths.csv` | `swing_value_by_hitter_tenth.png` |
 
 ## The web page
 
@@ -614,6 +618,111 @@ scored. Step 16 takes most of an hour.
   season to season, and never clearly beat 3-0 alone.
 - **This is a limit of the data, not proof hitters are alike.** 3,081 swings,
   from hitters already selected to swing, can only reveal large differences.
+
+## Should `S` move with the hitter? (steps 21 to 23)
+
+Steps 15 to 17 couldn't have found a gap between hitters: weak hitters almost
+never swing on 3-0 (pitchers swung 8 times in 2016-2021), pitchers stopped
+batting in 2022, and the score averaged over every swing, which hides gains at
+the extremes. Across all counts the gap is plain: pitchers batting turn 5.9%
+of swings at strikes into singles, hitters 8.8%; home runs 0.4% against 2.3%.
+
+The adjustment: `S(hitter, state) = league 3-0 S(state) + hitter adjustment`.
+It's learned from swings at strikes in every count (each count keeps its own
+level), as a smooth effect of a hitter-quality score on the five result chances,
+and shifted so a typical 3-0 swinger gets zero. The chances are priced by state
+with step 13's prices. Nothing downstream (step 20, the site) changes in this
+work; that waits on this verdict.
+
+### Pass rule (written before step 23's tests were run)
+
+Keep the adjustment only if all four hold. How each is measured: the target is
+a swing's expected value (a ball in play priced from its expected wOBA; step
+21), compared by squared error with the league baseline for the same count, and
+every interval is a 95% bootstrap that resamples batters. Test seasons 2018 to
+2025, each fitted on the seasons before it.
+
+1. It beats the league `S` clearly (the interval of the improvement sits above
+   zero) in the **bottom and top tenths** of hitter quality among 2-0 and 3-1
+   swings, and on **pitchers' swings** taken as a set (their tenths are reported
+   too).
+2. It's **no worse in the middle:** among 2-0 and 3-1 swings, no tenth from the
+   2nd to the 9th has an improvement interval entirely below zero.
+3. **Nothing on 3-0 contradicts it:** for each tenth of the 3-0 swings, pooled
+   over seasons, the predicted gap from the league lies inside the interval of
+   the actual gap, and the 3-0 calibration slope's interval includes 1. A
+   consistency check, not proof: a tenth of about 300 swings has a standard error
+   of about 0.027.
+4. **The sanity checks hold:**
+   - `S` rises across the tenths, 2-0 and 3-1 swings;
+   - pitchers' median score is below the 5th percentile of everyone else's
+     (some pitchers do hit, so "below every regular" is not asked);
+   - Ohtani, Soto and Judge, averaged over 2022 to 2025, score in the top fifth of
+     batter-seasons;
+   - the adjustment's spread is similar season to season (largest over smallest
+     at most 1.25);
+   - a batter's score correlates at least 0.7 with the next season's (batter-seasons
+     with 50+ swings);
+   - shuffling batters shrinks the adjustment's spread to at most 30% of the
+     real one in every season.
+
+If it fails, `S` stays a league value and the site's hitter list already keeps
+pitchers off the page.
+
+### Results (steps 21 to 23)
+
+**The score** (step 21) is the runs a swing at a strike is expected to gain on 3-0
+from the hitter's traits, with one more input: whether the batter pitched, and
+never had a full season at the plate, in the three seasons before. Without it
+pitchers didn't separate (most have almost no earlier swings, so their traits
+fall back to the league). It runs from -0.141 (1st percentile) to -0.050 (99th),
+median -0.097. Pitchers batting average -0.130 against -0.096 for everyone else.
+Judge and Trout sit at the top (99th percentile or higher) and Ohtani and Soto in the top 15% in recent seasons; Trevor Rogers is in the bottom 2%.
+A hitter's score correlates 0.90 with the next season's.
+
+**Held-out swings, 2018 to 2025.** Improvement is the drop in squared error
+against the league baseline (target: expected value), in thousandths of a run
+squared; intervals resample batters. The slope is the actual gap divided by the
+predicted gap: 1 means the size is right.
+
+| Swings | Count | Improvement | Slope |
+|---|---|---|---|
+| 2-0 and 3-1, all | 110,563 | 0.37 (0.26, 0.50) | 0.99 (0.85, 1.13) |
+| 2-0 and 3-1, weakest tenth | 11,057 | 1.11 (0.68, 1.59) | 0.94 (0.77, 1.13) |
+| 2-0 and 3-1, middle (2nd to 9th) | 88,450 | 0.14 (0.07, 0.21) | 0.92 (0.72, 1.10) |
+| 2-0 and 3-1, strongest tenth | 11,056 | 1.47 (0.70, 2.36) | 1.11 (0.81, 1.42) |
+| Pitchers' swings, all counts | 15,825 | 1.91 (1.48, 2.33) | 1.17 (1.03, 1.30) |
+| 3-0, pooled over seasons | 4,707 | -0.16 (-0.66, 0.33) | 0.53 (0.04, 1.06) |
+
+In 2-0 and 3-1 the prediction tracks what happened tenth by tenth (weakest
+-0.033 predicted, -0.032 actual; strongest +0.031 against +0.032, in runs a
+swing from the league). Pitchers' swings come out 0.040 below the league, a
+little more than predicted (0.031). Pitchers' tenths 1 to 9 all improve; the top
+tenth (pitchers the score thinks are ordinary, 1,582 swings) does not: they hit
+like pitchers (actual -0.045, predicted 0.000).
+
+**On 3-0** the swings are too few to prove anything (a tenth is about 470 swings,
+standard error about 0.02), and the pooled result is the one rule that doesn't
+pass: the 4th tenth (predicted -0.009, actual -0.038) and the top tenth
+(predicted +0.040, actual +0.005) fall outside their intervals. The slope is 0.53:
+on 3-0 the strongest hitters look to gain about half of what the all-count
+effect says, and the interval (0.04 to 1.06) reaches 1 only barely. The effect
+at the weak end holds (weakest tenth predicted -0.039, actual -0.044).
+
+**Sanity checks.** All pass: `S` rises across the tenths; pitchers' median score
+(-0.137) is below everyone else's 5th percentile; Ohtani, Soto and Judge rank at
+the 99th, 92nd and 100th percentile of 2022 to 2025 batter-seasons; the
+adjustment's spread is 0.022 to 0.026 every season (ratio 1.18); the score's
+season-to-season correlation is 0.90; shuffling batters cuts the spread to 0.002
+to 0.007 (at most 27% of the real one).
+
+**Verdict: the rule as written is not met** (rule 3, two of ten 3-0 tenths
+outside their intervals; every other check passes). Two of ten outside 95%
+intervals isn't unusual by chance alone (about 9% of the time), but the slope of
+0.53 says the same thing the tenths do: the adjustment is probably too large on
+3-0. Per the rule, `S` stays a league value until a revised version is tested on
+fresh data; nothing downstream (step 20, the site) uses the adjustment.
+
 
 ## How often would a batter chase? (step 18)
 
