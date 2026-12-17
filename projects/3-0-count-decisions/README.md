@@ -62,6 +62,7 @@ footnote). The charts from steps 2, 3 and 8 are still drawn inside those steps.
 |---|---|---|
 | `01_swing_rate_by_season.R` | `three_oh_pitches.parquet` | `swing_rate_by_season.png` |
 | `05_what_moves_the_verdict.R` | `league_sensitivity.csv` | `what_moves_the_verdict.png` |
+| `20_swing_value_by_state.R` | `green_light_states.csv` | `swing_value_by_state.png` |
 | `23_swing_value_by_hitter_tenth.R` | `swing_adjustment_tenths.csv` | `swing_value_by_hitter_tenth.png` |
 
 ## The web page
