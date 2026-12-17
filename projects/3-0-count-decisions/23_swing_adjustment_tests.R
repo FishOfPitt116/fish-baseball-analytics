@@ -1,5 +1,5 @@
 # 3-0 count decisions, step 23: does the hitter adjustment to S work? Step 22's predictions
-# scored against the league baseline on the README's pass rule.
+# scored against the league baseline on the pass rule below, set before the tests ran.
 
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 suppressMessages(library(tidyverse))
