@@ -126,3 +126,39 @@ cluster_bootstrap_diff <- function(loss_a, loss_b, cluster, n_boot = 1000, seed 
     n_clusters = n_clusters
   )
 }
+
+#' Bootstrap the slope of `y` on `x` (through the origin), by cluster
+#'
+#' For checking that a predicted gap `x` is the right size: `y` is what
+#' happened. A slope near 1 means the size is right, near 0 means no signal.
+#' Resamples whole clusters (for example, batters) with replacement.
+#'
+#' @param x,y Numbers, one pair per swing, ideally both measured from the same
+#'   baseline.
+#' @param cluster The cluster each pair belongs to.
+#' @param n_boot,seed,level As in [cluster_bootstrap_diff()].
+#' @return A one-row tibble: `estimate` (sum of `x * y` over sum of `x^2`),
+#'   `low`, `high` and `n_clusters`.
+#' @export
+cluster_bootstrap_slope <- function(x, y, cluster, n_boot = 1000, seed = NULL, level = 0.95) {
+  if (!is.null(seed)) {
+    old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
+    on.exit(if (is.null(old)) rm(".Random.seed", envir = globalenv()) else assign(".Random.seed", old, envir = globalenv()))
+    set.seed(seed)
+  }
+  ok <- !is.na(x) & !is.na(y) & !is.na(cluster)
+  xy <- as.numeric(tapply(x[ok] * y[ok], cluster[ok], sum))
+  xx <- as.numeric(tapply(x[ok]^2, cluster[ok], sum))
+  n_clusters <- length(xy)
+  boot <- vapply(seq_len(n_boot), function(i) {
+    idx <- sample.int(n_clusters, n_clusters, replace = TRUE)
+    sum(xy[idx]) / sum(xx[idx])
+  }, numeric(1))
+  alpha <- (1 - level) / 2
+  tibble::tibble(
+    estimate = sum(xy) / sum(xx),
+    low = unname(stats::quantile(boot, alpha)),
+    high = unname(stats::quantile(boot, 1 - alpha)),
+    n_clusters = n_clusters
+  )
+}

@@ -78,3 +78,22 @@ test_that("pitch_log_loss gives each pitch's own loss", {
   expect_equal(pitch_log_loss(c(TRUE, FALSE), c(0.8, 0.8)), c(-log(0.8), -log(0.2)))
   expect_equal(mean(pitch_log_loss(c(TRUE, FALSE), c(0.5, 0.5))), log_loss(c(TRUE, FALSE), c(0.5, 0.5)))
 })
+
+test_that("the bootstrap slope recovers a known slope, with a sensible interval", {
+  set.seed(3)
+  cluster <- rep(1:200, each = 20)
+  x <- stats::rnorm(4000)
+  y <- 0.5 * x + stats::rnorm(4000) + rep(stats::rnorm(200, 0, 0.3), each = 20)
+  s <- cluster_bootstrap_slope(x, y, cluster, n_boot = 300, seed = 1)
+  expect_equal(s$estimate, 0.5, tolerance = 0.1)
+  expect_true(s$low < s$estimate && s$estimate < s$high)
+  expect_lt(s$high - s$low, 0.15)
+  expect_equal(s$n_clusters, 200)
+})
+
+test_that("with no relationship the slope interval covers zero", {
+  set.seed(4)
+  cluster <- rep(1:100, each = 10)
+  s <- cluster_bootstrap_slope(stats::rnorm(1000), stats::rnorm(1000), cluster, n_boot = 300, seed = 1)
+  expect_true(s$low < 0 && s$high > 0)
+})
