@@ -5,7 +5,7 @@ projects_dir <- rprojroot::find_package_root_file("projects")
 # A throwaway project whose scripts each add their name to a log.
 run_fake_project <- function(scripts, args = NULL) {
   dir <- withr::local_tempdir(.local_envir = parent.frame())
-  file.copy(file.path(projects_dir, "example-2023-hr-leaders", "run_all.R"), dir)
+  file.copy(file.path(projects_dir, "3-0-count-decisions", "run_all.R"), dir)
   log <- file.path(dir, "log.txt")
   for (script in scripts) {
     path <- file.path(dir, script)

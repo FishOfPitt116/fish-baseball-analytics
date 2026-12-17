@@ -97,8 +97,9 @@ Rscript projects/3-0-count-decisions/run_all.R 9     # step 9 onward, reusing ea
 Rscript projects/3-0-count-decisions/02_pitch_outcome_charts.R   # or one step
 ```
 
-To start a new project, copy `projects/example-2023-hr-leaders/`. Each step
-starts with:
+To start a new project, make a folder under `projects/` with a copy of
+`projects/3-0-count-decisions/run_all.R` (unchanged) and numbered steps. Each
+step starts with:
 
 ```r
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -114,7 +115,6 @@ automatically through `.Rprofile`. It doesn't load any data.
 | Project | Question |
 |---|---|
 | [`3-0-count-decisions`](projects/3-0-count-decisions/) | On 3-0, how much does taking help versus swinging? |
-| [`example-2023-hr-leaders`](projects/example-2023-hr-leaders/) | Template: 2023 home run leaders |
 
 ## Setup
 
