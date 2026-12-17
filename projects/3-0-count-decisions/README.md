@@ -76,8 +76,27 @@ node --test projects/3-0-count-decisions/app/*.test.js             # the page's 
 
 The export needs step 6's `all_pitches/`, step 12's model, step 20's files and
 2025 Statcast. `app/formula.js` repeats the math in `R/decision_value.R`, and
-both are tested against `app/formula_cases.json`. The page is not hosted
-anywhere yet; check MLB's terms before publishing its per-player numbers.
+both are tested against `app/formula_cases.json`. Check MLB's terms before
+publishing the page's per-player numbers.
+
+### Hosting
+
+`infra/site.yaml` is one CloudFormation stack (`fishball-3-0-site`, `us-east-1`): a
+private S3 bucket behind CloudFront at a `*.cloudfront.net` address, and a role
+GitHub Actions uses to publish. It is created once by hand in the AWS console; nothing
+deploys it automatically. Its outputs give the site's address, the bucket, the
+distribution and the role, whose ARN goes in the repo secret `AWS_DEPLOY_ROLE_ARN`.
+If the CloudFront free flat-rate plan is switched on, pass its web ACL's ARN back to
+the stack as `WebAclArn`.
+
+- **The page's code updates itself.** A merge to `main` that touches `app/` runs
+  `.github/workflows/publish-app.yml`: the tests, then `publish.sh pages`. It does
+  nothing until the secret is set.
+- **The data is uploaded by hand**, because it comes from the pipeline above, which
+  GitHub can't run (private Statcast files, about 90 minutes). After the models
+  change, run `export_data.R`, sign in (`aws sso login`), then
+  `bash projects/3-0-count-decisions/app/publish.sh data`.
+- Nothing in publishing deletes a file, and the bucket keeps old versions for 30 days.
 
 **Who's listed.** A batter with no earlier seasons is treated as an average
 hitter, which misleads for pitchers and for rookies who barely played. So the

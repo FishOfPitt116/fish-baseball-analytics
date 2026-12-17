@@ -1,0 +1,43 @@
+# Publishes the 3-0 web page's code when it changes on main: runs the page's tests, then
+# uploads the page files and clears the cache. The data (data.json) is never touched here:
+# it comes from the model pipeline, so it's uploaded by hand (publish.sh data).
+# Does nothing until the repo secret AWS_DEPLOY_ROLE_ARN is set (see infra/site.yaml).
+name: Publish web page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/3-0-count-decisions/app/**"
+      - ".github/workflows/publish-app.yml"
+  workflow_dispatch: # "Run workflow" button to republish without a change
+
+concurrency:
+  group: publish-3-0-app
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      ROLE: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the page and its publishing
+        run: node --test projects/3-0-count-decisions/app/*.test.js projects/3-0-count-decisions/infra/*.test.js
+      - name: Say why nothing was published
+        if: env.ROLE == ''
+        run: echo "AWS_DEPLOY_ROLE_ARN isn't set, so nothing was published."
+      - name: Sign in to AWS
+        if: env.ROLE != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          aws-region: us-east-1
+      - name: Publish the page
+        if: env.ROLE != ''
+        run: bash projects/3-0-count-decisions/app/publish.sh pages
