@@ -32,6 +32,10 @@ succeed in the majors. If it fails, no minor-league data gets downloaded.
   - **An error, or a fielder's choice with no out,** belongs to the fielder who touched it, share 1.
   - **A hit** is split across positions by the share of outs each position makes in its zone (`zone_shares()`), by season, batter hand and ball type. A zone with fewer than 30 outs borrows from all seasons, then both hands, then its whole spray bin.
   - A player's **opportunities** at a position are the sum of his shares.
+- **Chance of an out** (step 3), three models. Every ball's chance comes from a model fit without its game (5 folds split by game):
+  - **baseline:** the out rate for its ball type and season;
+  - **coarse** (the one that must pass): xgboost on the coarse inputs. **Grounders get direction but no distance,** because where a grounder was picked up gives the result away: a single through the hole is picked up by an outfielder far out;
+  - **rich:** coarse plus exit velocity, launch angle, Statcast's projected distance and fielder alignment.
 - **Yardstick:** `oaa_leaderboard()`, per player, season and position, centered within
   position and season before comparing. OAA is measured against league-wide expected
   outs, so center fielders as a group sit far above zero and left fielders below.
@@ -50,9 +54,9 @@ succeed in the majors. If it fails, no minor-league data gets downloaded.
 |---|---|---|
 | `01_balls_in_play.R` | `statcast_pitches()` 2016–2025 | `output/balls_in_play.parquet` |
 | `02_fielder_zones.R` | step 1, `oaa_leaderboard()` (for a check) | `output/zone_shares.parquet`, `output/opportunities.parquet` (one row per ball and responsible position, with `share` and `fielder_id`) |
+| `03_out_model.R` | step 1 | `output/out_probability.parquet` (`p_baseline`, `p_coarse`, `p_rich` per ball, out of fold), `output/out_model_metrics.csv` |
 
 Planned next:
-- `03_out_model.R`: chance of an out, coarse, rich and baseline.
 - `04_fielder_ratings.R`: OAE per player, season and position.
 - `05_oaa_check.R`: the comparison and verdict.
 - `06_oaa_check_charts.R`: the charts.
@@ -83,3 +87,17 @@ Planned next:
 - **Our opportunities against Savant's:**
   - **infield:** 94–99% of Savant's at 2B, 3B and SS, and 83–91% at 1B;
   - **outfield:** 1.3–1.5 times Savant's. Savant appears to leave out outfield balls with no real chance either way; we count every ball. A ball that's a sure out or a sure hit adds almost nothing to a rating (outs minus expected outs is near zero), so this should matter little. Step 5 will show whether it does.
+
+**Step 3:** both models are well calibrated. Each tenth of predicted out chance matches the actual out rate within 0.4 points, and the calibration slopes are 0.98–1.03.
+
+| Model | Log loss | Brier | AUC |
+|---|---|---|---|
+| Baseline (ball type and season) | 0.519 | 0.173 | 0.747 |
+| Coarse | 0.387 | 0.124 | 0.879 |
+| Rich | 0.274 | 0.085 | 0.937 |
+
+AUC by ball type, coarse / rich: ground balls 0.756 / 0.835, line drives 0.886 / 0.978, fly balls 0.881 / 0.955, popups 0.885 / 0.921.
+
+- **The rich model is much sharper on balls in the air.** Launch angle and Statcast's distance tell it how long the ball hung up, which the coarse model can't know. On line drives its log loss is less than half the coarse model's (0.18 against 0.40). If the coarse rating falls short in step 5, expect it in the outfield.
+- **No input gives the result away.** On grounders, the coarse model gives singles a 59% chance of an out on average and outs 78%. On line drives, singles 23% and caught liners 65%. The results differ, but the model isn't reading the answer from the coordinates.
+- **Most useful coarse inputs:** distance (30% of gain), line drive or not (30%), spray angle (18%), soft contact (6%). Park, outs and runners add little.
