@@ -126,6 +126,7 @@ automatically through `.Rprofile`. It doesn't load any data.
 | Project | Question |
 |---|---|
 | [`3-0-count-decisions`](projects/3-0-count-decisions/) | On 3-0, how much does taking help versus swinging? |
+| [`outs-above-expected`](projects/outs-above-expected/) | Can a fielding rating built from minor-league-style data match Savant's Outs Above Average? |
 
 ## Setup
 
