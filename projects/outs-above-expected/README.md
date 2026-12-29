@@ -36,6 +36,7 @@ succeed in the majors. If it fails, no minor-league data gets downloaded.
   - **baseline:** the out rate for its ball type and season;
   - **coarse** (the one that must pass): xgboost on the coarse inputs. **Grounders get direction but no distance,** because where a grounder was picked up gives the result away: a single through the hole is picked up by an outfielder far out;
   - **rich:** coarse plus exit velocity, launch angle, Statcast's projected distance and fielder alignment.
+- **Outs above expected** (step 4): each opportunity earns `share × (out − chance of an out)`, summed per player, season and position (1B to RF). A fielder gains for outs the model thought unlikely and loses for hits in his zone it thought likely to be outs.
 - **Yardstick:** `oaa_leaderboard()`, per player, season and position, centered within
   position and season before comparing. OAA is measured against league-wide expected
   outs, so center fielders as a group sit far above zero and left fielders below.
@@ -55,9 +56,9 @@ succeed in the majors. If it fails, no minor-league data gets downloaded.
 | `01_balls_in_play.R` | `statcast_pitches()` 2016–2025 | `output/balls_in_play.parquet` |
 | `02_fielder_zones.R` | step 1, `oaa_leaderboard()` (for a check) | `output/zone_shares.parquet`, `output/opportunities.parquet` (one row per ball and responsible position, with `share` and `fielder_id`) |
 | `03_out_model.R` | step 1 | `output/out_probability.parquet` (`p_baseline`, `p_coarse`, `p_rich` per ball, out of fold), `output/out_model_metrics.csv` |
+| `04_fielder_ratings.R` | steps 2 and 3, `player_ids()`, `oaa_leaderboard()` (for a check) | `output/oae_ratings.parquet`: per player, season and position, `opportunities`, `outs`, expected outs and `oae_baseline`, `oae_coarse`, `oae_rich` |
 
 Planned next:
-- `04_fielder_ratings.R`: OAE per player, season and position.
 - `05_oaa_check.R`: the comparison and verdict.
 - `06_oaa_check_charts.R`: the charts.
 
@@ -101,3 +102,11 @@ AUC by ball type, coarse / rich: ground balls 0.756 / 0.835, line drives 0.886 /
 - **The rich model is much sharper on balls in the air.** Launch angle and Statcast's distance tell it how long the ball hung up, which the coarse model can't know. On line drives its log loss is less than half the coarse model's (0.18 against 0.40). If the coarse rating falls short in step 5, expect it in the outfield.
 - **No input gives the result away.** On grounders, the coarse model gives singles a 59% chance of an out on average and outs 78%. On line drives, singles 23% and caught liners 65%. The results differ, but the model isn't reading the answer from the coordinates.
 - **Most useful coarse inputs:** distance (30% of gain), line drive or not (30%), spray angle (18%), soft contact (6%). Park, outs and runners add little.
+
+**Step 4:** 12,222 player-season-position ratings, 2,240 with 150+ opportunities, every player named.
+
+- **Positions don't sum to zero, as with OAA, but the pattern differs:**
+  - **Second base and shortstop sum to about +100 to +240 a season, and third and first base below zero.** Two parts of the method lean this way. An out goes wholly to the fielder who made it, so middle infielders who range into neighbors' zones collect full credit. And part of each hit up the middle is charged to the pitcher, who isn't rated.
+  - **Step 5 centers each position and season before comparing,** so this doesn't affect the check. It does mean OAE can't compare players across positions yet.
+- **The coarse rating spreads players about as widely as OAA in the infield** (standard deviation 8–9 outs at 2B, 3B and SS), but wider than the rich rating in the outfield (6–8 against 4.5–5.5).
+- **2024 leaders look plausible, with some clear misses.** At shortstop, Tovar (+17 coarse, +15 Savant) and De La Cruz (+11, +14) agree, but Henderson is +16.5 against Savant's 0. In center, Doyle (+15, +14) and Jacob Young (+13, +20) agree, while Taveras is −17 coarse against Savant's +4. **The outfield misses are the bigger worry:** Judge is −16 coarse but −6 rich and −6 Savant, so the coarse model's lack of hang time inflates outfield ratings.
