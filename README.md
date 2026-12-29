@@ -17,6 +17,7 @@ write-up; the folder holds the code and an interactive take-or-swing page.
 | `retro_plays(seasons, cols)` | Retrosheet play-by-play: one row per play, 1897 onward, including All-Star and postseason games (filter on `gametype`). | About 190,000 per modern season | Yes |
 | `statcast_pitches(seasons, cols)` | Statcast: one row per regular-season pitch, 2015 onward, with all of Baseball Savant's columns (pitch type, speed, location, count, result, batted-ball data). | About 700,000 per season | Yes |
 | `player_ids(cols)` | Every MLB player's IDs in each system (MLB/Statcast, Retrosheet, Baseball-Reference, FanGraphs) and their name, from the Chadwick Bureau register. | About 24,000 | Yes |
+| `oaa_leaderboard(seasons, position, cols)` | Baseball Savant's Outs Above Average, 2016 onward: one row per fielder, season and position (`"all"`, `"1B"` ... `"RF"`; no catchers), with opportunities, directional and batter-hand splits, and success rates. | About 550 players a season, plus their rows at each position | Yes |
 
 **Game state** (`R/game_state.R`), for Retrosheet play-by-play loaded with
 `cols = union(your_cols, game_state_columns)`:
@@ -71,6 +72,14 @@ at a time, about 30-40 minutes a season, once, and it needs the `baseballr`
 package. `FISHBALL_STATCAST_REPO` points the loader at a different repo of
 release files. Statcast data belongs to MLB Advanced Media: never commit it or
 publish the files. Player IDs in Statcast are MLB IDs, not Retrosheet IDs.
+
+**Outs Above Average** also comes from Baseball Savant, eight small requests a
+season about 5 seconds apart, the first time it's asked for. A player who played
+more than one position has a row for each, plus his total (`position == "all"`);
+compare a rating built at one position with that position's rows. OAA is a
+whole number, measured against league-wide expected outs, so the players at one
+position needn't sum to zero. Savant revises past seasons now and then:
+`refresh = TRUE` fetches them again.
 
 Column descriptions:
 - Statcast: [csv-docs](https://baseballsavant.mlb.com/csv-docs).

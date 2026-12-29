@@ -192,3 +192,23 @@ test_that("player_ids names every Statcast batter and pitcher", {
   expect_gt(mean(players %in% ids$mlbam_id), 0.995)
   expect_equal(ids$name[match(660271L, ids$mlbam_id)], "Shohei Ohtani")
 })
+
+test_that("Savant's 2024 Outs Above Average downloads with every position", {
+  local_temp_cache()
+  oaa <- suppressMessages(oaa_leaderboard(2024, position = names(oaa_positions)))
+  all <- oaa[oaa$position == "all", ]
+  ss <- oaa[oaa$position == "SS", ]
+  expect_gt(nrow(all), 500)
+  expect_gt(nrow(ss), 100)
+  expect_setequal(unique(oaa$position), names(oaa_positions))
+  expect_true(682928L %in% ss$player_id) # CJ Abrams
+  expect_false(anyNA(oaa$opportunities))
+  # OAA is measured against league-wide expected outs, so the total across
+  # every fielder is close to zero; a large sum would mean missing rows.
+  expect_lt(abs(sum(all$oaa)), 60)
+  # A player's opportunities at each position add up to his total.
+  by_pos <- dplyr::summarise(oaa[oaa$position != "all", ], n = sum(opportunities), .by = "player_id")
+  joined <- merge(by_pos, all[, c("player_id", "opportunities")], by = "player_id")
+  expect_gt(mean(joined$n == joined$opportunities), 0.95)
+  expect_true(all(all$player_id %in% player_ids(cols = "mlbam_id")$mlbam_id))
+})
