@@ -71,3 +71,50 @@ fielded_events <- list(
   ),
   not_out = c("single", "double", "triple", "field_error", "fielders_choice")
 )
+
+#' The field zone a batted ball falls in
+#'
+#' Spray angle is cut into bins (balls beyond the end bins go in them).
+#' Grounders are zoned by spray angle only, since where a grounder was picked up
+#' says little about who should have fielded it; other balls also by distance, in
+#' rings.
+#'
+#' @inheritParams hardness_label
+#' @param spray_angle Degrees, from [spray_angle()].
+#' @param distance Feet, from [coord_distance()].
+#' @param bb_type Statcast ball type: `"ground_ball"`, `"line_drive"`,
+#'   `"fly_ball"` or `"popup"`.
+#' @param angle_width Width of a spray bin, in degrees.
+#' @param ring_width Width of a distance ring, in feet.
+#' @param max_distance Balls this far or farther share the last ring.
+#' @return A character vector such as `"s-20|r150"` (spray bin starting at -20
+#'   degrees, ring starting at 150 feet) or `"s-20"` for a grounder.
+#' @export
+zone_id <- function(spray_angle, distance, bb_type, angle_width = 5, ring_width = 30, max_distance = 450) {
+  edge <- 45
+  a <- pmin(pmax(spray_angle, -edge), edge - 1e-9)
+  s <- floor(a / angle_width) * angle_width
+  r <- floor(pmin(distance, max_distance - 1e-9) / ring_width) * ring_width
+  out <- ifelse(bb_type == "ground_ball", paste0("s", s), paste0("s", s, "|r", r))
+  out[is.na(spray_angle) | is.na(bb_type) | (is.na(distance) & bb_type != "ground_ball")] <- NA_character_
+  out
+}
+
+#' The spray bin part of a zone
+#' @keywords internal
+zone_spray <- function(zone) sub("\\|.*", "", zone)
+
+#' Who played each position, one row per ball and position
+#'
+#' @param balls Balls in play with `pitcher` and `fielder_2` to `fielder_9`.
+#' @param key Columns that identify a ball.
+#' @return A tibble with `key`, `position` (1-9, integer) and `fielder_id`.
+#' @export
+fielders_long <- function(balls, key = c("game_pk", "at_bat_number", "pitch_number")) {
+  wide <- balls[, c(key, "pitcher", paste0("fielder_", 2:9))]
+  names(wide) <- c(key, paste0("p", 1:9))
+  long <- tidyr::pivot_longer(wide, dplyr::all_of(paste0("p", 1:9)), names_to = "position", values_to = "fielder_id")
+  long$position <- as.integer(sub("p", "", long$position))
+  long$fielder_id <- as.integer(long$fielder_id)
+  long
+}
