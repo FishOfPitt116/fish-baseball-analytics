@@ -49,6 +49,12 @@ succeed in the majors. If it fails, no minor-league data gets downloaded.
 > baseline (outs per opportunity minus the position average) at every one of them.
 > First base is reported but not part of the rule.
 
+**Details the rule left open,** fixed in `05_oaa_check.R` before its results were seen:
+- **centering:** a rating minus opportunities × its position's average per opportunity, within position and season;
+- **naive baseline:** outs minus opportunities × the position-season out rate;
+- **weights:** Savant's opportunities;
+- **intervals:** 90%, from 500 bootstrap draws of players.
+
 ## Steps
 
 | Step | Reads | Writes |
@@ -57,9 +63,9 @@ succeed in the majors. If it fails, no minor-league data gets downloaded.
 | `02_fielder_zones.R` | step 1, `oaa_leaderboard()` (for a check) | `output/zone_shares.parquet`, `output/opportunities.parquet` (one row per ball and responsible position, with `share` and `fielder_id`) |
 | `03_out_model.R` | step 1 | `output/out_probability.parquet` (`p_baseline`, `p_coarse`, `p_rich` per ball, out of fold), `output/out_model_metrics.csv` |
 | `04_fielder_ratings.R` | steps 2 and 3, `player_ids()`, `oaa_leaderboard()` (for a check) | `output/oae_ratings.parquet`: per player, season and position, `opportunities`, `outs`, expected outs and `oae_baseline`, `oae_coarse`, `oae_rich` |
+| `05_oaa_check.R` | steps 1–4, `oaa_leaderboard()` | `output/oaa_check.csv` (every correlation), `output/oaa_check_players.parquet` (ratings joined to OAA) |
 
 Planned next:
-- `05_oaa_check.R`: the comparison and verdict.
 - `06_oaa_check_charts.R`: the charts.
 
 ## Findings so far
@@ -110,3 +116,23 @@ AUC by ball type, coarse / rich: ground balls 0.756 / 0.835, line drives 0.886 /
   - **Step 5 centers each position and season before comparing,** so this doesn't affect the check. It does mean OAE can't compare players across positions yet.
 - **The coarse rating spreads players about as widely as OAA in the infield** (standard deviation 8–9 outs at 2B, 3B and SS), but wider than the rich rating in the outfield (6–8 against 4.5–5.5).
 - **2024 leaders look plausible, with some clear misses.** At shortstop, Tovar (+17 coarse, +15 Savant) and De La Cruz (+11, +14) agree, but Henderson is +16.5 against Savant's 0. In center, Doyle (+15, +14) and Jacob Young (+13, +20) agree, while Taveras is −17 coarse against Savant's +4. **The outfield misses are the bigger worry:** Judge is −16 coarse but −6 rich and −6 Savant, so the coarse model's lack of hang time inflates outfield ratings.
+
+**Step 5: the coarse rating fails the pass rule.** It passes at 1 of the 6 judged positions, center field.
+
+Weighted correlation with centered OAA, 2016–2025, players with 150+ opportunities (90% interval):
+
+| Position | Players | Coarse | Rich | Naive |
+|---|---|---|---|---|
+| 1B (not judged) | 257 | 0.55 (0.45–0.62) | 0.63 | 0.52 |
+| 2B | 341 | 0.49 (0.38–0.58) | 0.52 | 0.49 |
+| 3B | 341 | 0.67 (0.58–0.73) | 0.69 | 0.66 |
+| SS | 362 | 0.54 (0.46–0.60) | 0.54 | 0.43 |
+| LF | 176 | 0.65 (0.58–0.72) | 0.71 | 0.54 |
+| CF | 291 | **0.71** (0.65–0.77) | 0.81 | 0.49 |
+| RF | 215 | 0.67 (0.55–0.74) | 0.76 | 0.59 |
+
+- **The infield is the problem, and it isn't the inputs.** Even the rich model, with exit velocity, launch angle and alignment, reaches only 0.52–0.69 in the infield and barely beats the coarse one. The weak link is something both share: how responsibility is assigned (zones, and outs credited wholly to the fielder who made them). OAA knows where each fielder stood and how far he had to go; neither of our models does. At second base the coarse rating does no better than counting outs.
+- **Shifts aren't the cause.** Leaving shifted plays out of 2016–2022 infield ratings changes the correlations by 0.02 at most.
+- **The outfield is close, and the inputs are what's missing there.** Coarse 0.65–0.71 against rich 0.71–0.81: the lack of hang time costs about 0.06–0.10. Center field passes; left and right fall 0.03–0.05 short.
+- **Year-to-year reference:** OAA agrees with itself from one season to the next at 0.46–0.59 (1B 0.32); the coarse rating at only 0.27–0.36. So it's also noisier. Same-season agreement with OAA can run higher than OAA's own year-to-year figure, because both ratings judge the same plays, so this isn't a ceiling.
+- **By era:** coarse correlations are similar in 2016–2022 and 2023–2025, except shortstop, which drops from 0.56 to 0.47.
