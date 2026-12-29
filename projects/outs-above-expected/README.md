@@ -9,6 +9,12 @@ This project tests that on MLB 2016–2025, where the real OAA exists. If the ra
 passes, it gets applied to minor-league data to study which minor-league defenders
 succeed in the majors. If it fails, no minor-league data gets downloaded.
 
+## Status: stopped
+
+**The coarse rating failed the pass rule** (step 5): it matched OAA well enough only in center field. In the infield even the rich model fell short, so the weak link is how blame for a ball is assigned, not the minor-league inputs. The project stops here; no minor-league data was downloaded.
+
+If it's picked up again, the next step would be one rework of the infield credit method, for example splitting credit for outs by zone as well as hits. Develop it on 2016–2021, and judge it once, under the same rule, on 2022–2025. A narrower alternative is an outfield-only rating: center passes, and left and right are within 0.05.
+
 ## Data and definitions
 
 - **Balls in play:** Statcast pitches with `type == "X"`, 2016–2025, from
@@ -64,9 +70,8 @@ succeed in the majors. If it fails, no minor-league data gets downloaded.
 | `03_out_model.R` | step 1 | `output/out_probability.parquet` (`p_baseline`, `p_coarse`, `p_rich` per ball, out of fold), `output/out_model_metrics.csv` |
 | `04_fielder_ratings.R` | steps 2 and 3, `player_ids()`, `oaa_leaderboard()` (for a check) | `output/oae_ratings.parquet`: per player, season and position, `opportunities`, `outs`, expected outs and `oae_baseline`, `oae_coarse`, `oae_rich` |
 | `05_oaa_check.R` | steps 1–4, `oaa_leaderboard()` | `output/oaa_check.csv` (every correlation), `output/oaa_check_players.parquet` (ratings joined to OAA) |
+| `06_oaa_check_charts.R` | step 5 | `output/oae_vs_oaa_scatter.png`, `output/correlation_by_position.png` |
 
-Planned next:
-- `06_oaa_check_charts.R`: the charts.
 
 ## Findings so far
 
@@ -136,3 +141,7 @@ Weighted correlation with centered OAA, 2016–2025, players with 150+ opportuni
 - **The outfield is close, and the inputs are what's missing there.** Coarse 0.65–0.71 against rich 0.71–0.81: the lack of hang time costs about 0.06–0.10. Center field passes; left and right fall 0.03–0.05 short.
 - **Year-to-year reference:** OAA agrees with itself from one season to the next at 0.46–0.59 (1B 0.32); the coarse rating at only 0.27–0.36. So it's also noisier. Same-season agreement with OAA can run higher than OAA's own year-to-year figure, because both ratings judge the same plays, so this isn't a ceiling.
 - **By era:** coarse correlations are similar in 2016–2022 and 2023–2025, except shortstop, which drops from 0.56 to 0.47.
+
+**Step 6:** two charts.
+- `correlation_by_position.png`: the correlation with OAA by position for the coarse, rich and counting-outs ratings, against the 0.70 pass line.
+- `oae_vs_oaa_scatter.png`: coarse OAE against OAA, one panel per position.
