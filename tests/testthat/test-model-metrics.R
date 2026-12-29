@@ -97,3 +97,8 @@ test_that("with no relationship the slope interval covers zero", {
   s <- cluster_bootstrap_slope(stats::rnorm(1000), stats::rnorm(1000), cluster, n_boot = 300, seed = 1)
   expect_true(s$low < 0 && s$high > 0)
 })
+
+test_that("auc works when positives times negatives passes R's integer limit", {
+  actual <- rep(c(TRUE, FALSE), each = 50000)
+  expect_equal(auc(actual, c(rep(0.9, 50000), rep(0.1, 50000))), 1)
+})

@@ -59,8 +59,8 @@ auc <- function(actual, predicted) {
   ok <- !is.na(actual) & !is.na(predicted)
   actual <- actual[ok]
   predicted <- predicted[ok]
-  n_pos <- sum(actual)
-  n_neg <- sum(!actual)
+  n_pos <- as.numeric(sum(actual))
+  n_neg <- as.numeric(sum(!actual))
   if (n_pos == 0 || n_neg == 0) return(NA_real_)
   ranks <- rank(predicted)
   (sum(ranks[actual]) - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg)
